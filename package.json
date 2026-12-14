@@ -1,6 +1,6 @@
 {
   "name": "comment-101-engine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Production comment governance, non-boolean versioned state machine, dual-zone lexicon safety, hot-thread single-flight shield, and 5-projection retraction outbox implementing the Comment Systems 101 architecture.",
   "license": "MIT",
   "type": "module",

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "seed": 20261214,
   "perspectiveSunsetNotice": {
     "service": "Google Jigsaw Perspective API",
@@ -76,9 +76,9 @@
       "backendQueriesExecuted": 1,
       "coalescedRequests": 499,
       "coalesceCollapsePct": 99.8,
-      "readLatencyP50Ms": 4.542,
-      "readLatencyP95Ms": 6.169,
-      "readLatencyP99Ms": 6.234,
+      "readLatencyP50Ms": 4.892,
+      "readLatencyP95Ms": 6.881,
+      "readLatencyP99Ms": 6.936,
       "reactionWritesAttempted": 120,
       "idempotentDuplicatesIgnored": 20,
       "reconciliationDrift": 0,
@@ -117,7 +117,7 @@
       "projectionDeliveries": 435,
       "retractionLatencyP50Ms": 0.01,
       "retractionLatencyP95Ms": 0.019,
-      "retractionLatencyP99Ms": 0.023,
+      "retractionLatencyP99Ms": 0.025,
       "syntheticStaleReplaysBlocked": 50,
       "staleLeaksDetected": 0,
       "searchHitsForRetractedClaim": 0,

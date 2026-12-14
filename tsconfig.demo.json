@@ -22,6 +22,7 @@
     "src/pipeline/**/*.ts",
     "src/metrics/**/*.ts",
     "src/fixtures/**/*.ts",
-    "src/bench/suite.ts"
+    "src/bench/suite.ts",
+    "src/workbench/**/*.ts"
   ]
 }

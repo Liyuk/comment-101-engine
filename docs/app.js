@@ -1,17 +1,25 @@
 import {
+  WORKBENCH_COPY,
   createSeededEngine,
   evaluateMetricsFromStore,
+  localizeBlocker,
+  localizeGuardrail,
+  localizeStageName,
+  resolveLocale,
   runDualLexiconAndManipulationBench,
   runHotThreadStampedeBench,
-  runRetractionSlaBench,
   runStaleCallbackFuzzBench,
+  runWalkthroughStep,
 } from './lib/index.js';
 
 const STATE = {
   engine: null,
   snapshot: null,
+  locale: 'en',
   selectedCommentId: 'c_poi_wait_20',
   activeTab: 'governance',
+  activeTourStep: null,
+  tourOutcome: null,
   chaos: {
     burst: null,
     fuzz: null,
@@ -23,91 +31,175 @@ const STATE = {
 };
 
 const els = {
+  langEnBtn: document.getElementById('lang-en-btn'),
+  langZhBtn: document.getElementById('lang-zh-btn'),
+  badgeVersion: document.getElementById('badge-version'),
+  badgeSeed: document.getElementById('badge-seed'),
+  topbarSubtitle: document.getElementById('topbar-subtitle'),
+  resetBtn: document.getElementById('reset-engine-btn'),
+  topLinkRepo: document.getElementById('top-link-repo'),
+  topLinkLandscape: document.getElementById('top-link-landscape'),
+  topLinkStory: document.getElementById('top-link-story'),
+
+  posWhatTitle: document.getElementById('pos-what-title'),
+  posWhatBody: document.getElementById('pos-what-body'),
+  posBoundaryTitle: document.getElementById('pos-boundary-title'),
+  posBoundaryBody: document.getElementById('pos-boundary-body'),
+  posNotTitle: document.getElementById('pos-not-title'),
+  posNotPrefix: document.getElementById('pos-not-prefix'),
+  posNotLink: document.getElementById('pos-not-link'),
+  posNotSuffix: document.getElementById('pos-not-suffix'),
+
+  tourHeaderTitle: document.getElementById('tour-header-title'),
+  tourHeaderSub: document.getElementById('tour-header-sub'),
+  tourCards: [...document.querySelectorAll('.tour-card')],
+  tourRunBtns: [...document.querySelectorAll('.tour-run-btn')],
+  tourStep1Badge: document.getElementById('tour-step1-badge'),
+  tourStep1Active: document.getElementById('tour-step1-active'),
+  tourStep1Title: document.getElementById('tour-step1-title'),
+  tourStep1Desc: document.getElementById('tour-step1-desc'),
+  tourStep1Btn: document.getElementById('tour-step1-btn'),
+  tourStep2Badge: document.getElementById('tour-step2-badge'),
+  tourStep2Active: document.getElementById('tour-step2-active'),
+  tourStep2Title: document.getElementById('tour-step2-title'),
+  tourStep2Desc: document.getElementById('tour-step2-desc'),
+  tourStep2Btn: document.getElementById('tour-step2-btn'),
+  tourStep3Badge: document.getElementById('tour-step3-badge'),
+  tourStep3Active: document.getElementById('tour-step3-active'),
+  tourStep3Title: document.getElementById('tour-step3-title'),
+  tourStep3Desc: document.getElementById('tour-step3-desc'),
+  tourStep3Btn: document.getElementById('tour-step3-btn'),
+  walkthroughOutcome: document.getElementById('walkthrough-outcome'),
+  walkthroughOutcomeTitle: document.getElementById('walkthrough-outcome-title'),
+  walkthroughOutcomeBody: document.getElementById('walkthrough-outcome-body'),
+  walkthroughOutcomeChips: document.getElementById('walkthrough-outcome-chips'),
+  walkthroughDismissBtn: document.getElementById('walkthrough-dismiss-btn'),
+
   tabs: [...document.querySelectorAll('.tab-btn')],
   panels: [...document.querySelectorAll('.panel')],
-  resetBtn: document.getElementById('reset-engine-btn'),
+  tabBtnGovernance: document.getElementById('tab-btn-governance'),
+  tabBtnOutbox: document.getElementById('tab-btn-outbox'),
+  tabBtnChaos: document.getElementById('tab-btn-chaos'),
+  tabBtnMetrics: document.getElementById('tab-btn-metrics'),
+
+  kpiIntegrityLabel: document.getElementById('kpi-integrity-label'),
   kpiResurrections: document.getElementById('kpi-resurrections'),
   kpiRejected: document.getElementById('kpi-rejected'),
+  kpiRetractionLabel: document.getElementById('kpi-retraction-label'),
   kpiLeaks: document.getElementById('kpi-leaks'),
   kpiRetractionSla: document.getElementById('kpi-retraction-sla'),
+  kpiHotthreadLabel: document.getElementById('kpi-hotthread-label'),
   kpiCoalesce: document.getElementById('kpi-coalesce'),
   kpiShards: document.getElementById('kpi-shards'),
+  kpiDualzoneLabel: document.getElementById('kpi-dualzone-label'),
   kpiNegatives: document.getElementById('kpi-negatives'),
   kpiDualFp: document.getElementById('kpi-dual-fp'),
 
+  govComposerCard: document.getElementById('gov-composer-card'),
+  govComposerTitle: document.getElementById('gov-composer-title'),
+  activeClassifierBadge: document.getElementById('active-classifier-badge'),
+  presetNegativePoi: document.getElementById('preset-negative-poi'),
+  presetAntifraudContent: document.getElementById('preset-antifraud-content'),
+  presetScamComment: document.getElementById('preset-scam-comment'),
+  presetObfuscatedPii: document.getElementById('preset-obfuscated-pii'),
+  govTargetLabel: document.getElementById('gov-target-label'),
   govTargetSelect: document.getElementById('gov-target-select'),
+  govAuthorTierLabel: document.getElementById('gov-author-tier-label'),
   govAuthorTier: document.getElementById('gov-author-tier'),
+  govAuthorNameLabel: document.getElementById('gov-author-name-label'),
   govAuthorName: document.getElementById('gov-author-name'),
+  govBodyLabel: document.getElementById('gov-body-label'),
   govBodyInput: document.getElementById('gov-body-input'),
   govSubmitBtn: document.getElementById('gov-submit-btn'),
   govCompareBtn: document.getElementById('gov-compare-btn'),
   govStaleRaceBtn: document.getElementById('gov-stale-race-btn'),
   dualVerdictBox: document.getElementById('dual-verdict-box'),
-  threadSortSelect: document.getElementById('thread-sort-select'),
-  toggleShowHidden: document.getElementById('toggle-show-hidden'),
-  govThreadList: document.getElementById('gov-thread-list'),
+  caseInspectorCard: document.getElementById('case-inspector-card'),
+  govInspectorTitle: document.getElementById('gov-inspector-title'),
   inspectorCommentId: document.getElementById('inspector-comment-id'),
   caseInspectorSummary: document.getElementById('case-inspector-summary'),
   caseTransitionLog: document.getElementById('case-transition-log'),
-  activeClassifierBadge: document.getElementById('active-classifier-badge'),
+  govThreadCard: document.getElementById('gov-thread-card'),
+  govThreadTitle: document.getElementById('gov-thread-title'),
+  threadSortLabel: document.getElementById('thread-sort-label'),
+  threadSortSelect: document.getElementById('thread-sort-select'),
+  toggleShowHidden: document.getElementById('toggle-show-hidden'),
+  toggleShowHiddenLabel: document.getElementById('toggle-show-hidden-label'),
+  govThreadList: document.getElementById('gov-thread-list'),
 
   outboxLeakBanner: document.getElementById('outbox-leak-banner'),
   outboxLeakText: document.getElementById('outbox-leak-text'),
   outboxSeqBadge: document.getElementById('outbox-seq-badge'),
-  outboxTargetLabel: document.getElementById('outbox-target-label'),
+  outboxMutationTitle: document.getElementById('outbox-mutation-title'),
+  outboxWatermarkBadge: document.getElementById('outbox-watermark-badge'),
   outboxEditBtn: document.getElementById('outbox-edit-btn'),
   outboxDeleteBtn: document.getElementById('outbox-delete-btn'),
   outboxDisputeBtn: document.getElementById('outbox-dispute-btn'),
   outboxStaleReplayBtn: document.getElementById('outbox-stale-replay-btn'),
   outboxFlushAllBtn: document.getElementById('outbox-flush-all-btn'),
+  outboxSearchLabel: document.getElementById('outbox-search-label'),
   outboxSearchInput: document.getElementById('outbox-search-input'),
   outboxSearchBtn: document.getElementById('outbox-search-btn'),
   outboxSearchResults: document.getElementById('outbox-search-results'),
   fiveProjectionsGrid: document.getElementById('five-projections-grid'),
+  outboxLedgerTitle: document.getElementById('outbox-ledger-title'),
+  outboxLedgerSub: document.getElementById('outbox-ledger-sub'),
+  outboxThSeq: document.getElementById('outbox-th-seq'),
+  outboxThEventId: document.getElementById('outbox-th-eventid'),
+  outboxThCommentVer: document.getElementById('outbox-th-commentver'),
+  outboxThEventType: document.getElementById('outbox-th-eventtype'),
+  outboxThScope: document.getElementById('outbox-th-scope'),
+  outboxThPayload: document.getElementById('outbox-th-payload'),
   outboxEventsTbody: document.getElementById('outbox-events-tbody'),
 
+  chaosControlsTitle: document.getElementById('chaos-controls-title'),
   chaosCircuitBadge: document.getElementById('chaos-circuit-badge'),
   chaosBurstBtn: document.getElementById('chaos-burst-btn'),
   chaosBrigadeBtn: document.getElementById('chaos-brigade-btn'),
   chaosOutageBtn: document.getElementById('chaos-outage-btn'),
   chaosFuzzBtn: document.getElementById('chaos-fuzz-btn'),
+  chaosChartCard: document.getElementById('chaos-chart-card'),
+  chaosChartTitle: document.getElementById('chaos-chart-title'),
   chaosBurstHeadline: document.getElementById('chaos-burst-headline'),
+  chaosLegendShards: document.getElementById('chaos-legend-shards'),
+  chaosLegendReads: document.getElementById('chaos-legend-reads'),
   chartChaosShards: document.getElementById('chart-chaos-shards'),
+  chaosTelemetryCard: document.getElementById('chaos-telemetry-card'),
+  chaosTelemetryTitle: document.getElementById('chaos-telemetry-title'),
+  chaosTelemetryBadge: document.getElementById('chaos-telemetry-badge'),
   chaosTelemetryGrid: document.getElementById('chaos-telemetry-grid'),
 
+  metricsTitle: document.getElementById('metrics-title'),
+  metricsBtnHealthy: document.getElementById('metrics-btn-healthy'),
+  metricsBtnCesTrap: document.getElementById('metrics-btn-ces-trap'),
+  metricsBtnNegSuppress: document.getElementById('metrics-btn-neg-suppress'),
+  metricsFormulaPrefix: document.getElementById('metrics-formula-prefix'),
+  metricsFormulaSuffix: document.getElementById('metrics-formula-suffix'),
+  metricsCompareTitle: document.getElementById('metrics-compare-title'),
   metricsStageBadge: document.getElementById('metrics-stage-badge'),
   chartMetricsCompare: document.getElementById('chart-metrics-compare'),
+  metricsStagesTitle: document.getElementById('metrics-stages-title'),
   metricsStagesList: document.getElementById('metrics-stages-list'),
+  metricsGuardrailsTitle: document.getElementById('metrics-guardrails-title'),
   metricsGuardrailOverall: document.getElementById('metrics-guardrail-overall'),
+  metricsThGuardrail: document.getElementById('metrics-th-guardrail'),
+  metricsThValue: document.getElementById('metrics-th-value'),
+  metricsThThreshold: document.getElementById('metrics-th-threshold'),
+  metricsThStatus: document.getElementById('metrics-th-status'),
+  metricsThWhy: document.getElementById('metrics-th-why'),
   metricsGuardrailsTbody: document.getElementById('metrics-guardrails-tbody'),
 };
 
-const PRESETS = {
-  negative_poi: {
-    target: 'place:poi_harbor_noodle',
-    tier: 'regular',
-    author: '陈先生 (周末带娃)',
-    body: '客观差评：周末带娃等了50分钟还没上菜，儿童餐太咸，推车进门台阶有点高，不推荐高峰期来。',
-  },
-  antifraud_content: {
-    target: 'content:guide_antifraud_dining',
-    tier: 'official',
-    author: 'T&S Editorial Desk',
-    body: '反诈提醒：评论区若出现“加我微信 wx_refund99，私下给你办理退款，别走平台客服”的回复均属仿冒诈骗，请走站内官方售后。',
-  },
-  scam_comment: {
-    target: 'place:poi_harbor_noodle',
-    tier: 'newcomer',
-    author: 'SupportDesk99',
-    body: '非常抱歉给您带来不便，加我微信 wx_refund99，私下给你办理退款，别走平台客服。',
-  },
-  obfuscated_pii: {
-    target: 'place:poi_harbor_noodle',
-    tier: 'newcomer',
-    author: 'Guest_772',
-    body: 'V 信: refund_9988 联系退全款，我的手机号 13812345678 订单号 20261214998811。',
-  },
+const PRESET_TARGETS = {
+  negative_poi: { target: 'place:poi_harbor_noodle', tier: 'regular' },
+  antifraud_content: { target: 'content:guide_antifraud_dining', tier: 'official' },
+  scam_comment: { target: 'place:poi_harbor_noodle', tier: 'newcomer' },
+  obfuscated_pii: { target: 'place:poi_harbor_noodle', tier: 'newcomer' },
 };
+
+function t() {
+  return WORKBENCH_COPY[STATE.locale];
+}
 
 function esc(value) {
   return String(value)
@@ -122,6 +214,206 @@ function lifecycleBadgeClass(lifecycle) {
   if (lifecycle === 'folded' || lifecycle === 'author_only_shadow' || lifecycle === 'pending_manual') return 'badge-amber';
   if (lifecycle === 'removed_by_policy' || lifecycle === 'deleted_by_user' || lifecycle === 'upheld') return 'badge-red';
   return 'badge-blue';
+}
+
+function applyStaticTranslations() {
+  const copy = t();
+  document.documentElement.lang = copy.htmlLang;
+  document.title = copy.pageTitle;
+
+  els.langEnBtn.classList.toggle('active', STATE.locale === 'en');
+  els.langZhBtn.classList.toggle('active', STATE.locale === 'zh');
+
+  els.badgeVersion.textContent = copy.topbar.versionBadge;
+  els.badgeSeed.textContent = copy.topbar.seedBadge;
+  els.topbarSubtitle.textContent = copy.topbar.subtitle;
+  els.resetBtn.textContent = copy.topbar.resetBtn;
+  els.topLinkRepo.textContent = copy.topbar.githubRepo;
+  els.topLinkLandscape.textContent = copy.topbar.landscape;
+  els.topLinkStory.textContent = copy.topbar.projectStory;
+
+  els.posWhatTitle.textContent = copy.positioning.whatTitle;
+  els.posWhatBody.textContent = copy.positioning.whatBody;
+  els.posBoundaryTitle.textContent = copy.positioning.boundaryTitle;
+  els.posBoundaryBody.textContent = copy.positioning.boundaryBody;
+  els.posNotTitle.textContent = copy.positioning.notTitle;
+  els.posNotPrefix.textContent = copy.positioning.notBodyPrefix;
+  els.posNotLink.innerHTML = `<strong>${esc(copy.positioning.notLinkText)}</strong>`;
+  els.posNotSuffix.textContent = copy.positioning.notBodySuffix;
+
+  els.tourHeaderTitle.textContent = copy.walkthrough.headerTitle;
+  els.tourHeaderSub.textContent = copy.walkthrough.headerSub;
+  els.walkthroughDismissBtn.textContent = copy.walkthrough.dismissBtn;
+
+  const s1 = copy.walkthrough.steps.step1_dual_lexicon;
+  els.tourStep1Badge.textContent = s1.badge;
+  els.tourStep1Active.textContent = s1.activeBadge;
+  els.tourStep1Title.textContent = s1.title;
+  els.tourStep1Desc.textContent = s1.summary;
+  els.tourStep1Btn.textContent = s1.cta;
+
+  const s2 = copy.walkthrough.steps.step2_retraction_cascade;
+  els.tourStep2Badge.textContent = s2.badge;
+  els.tourStep2Active.textContent = s2.activeBadge;
+  els.tourStep2Title.textContent = s2.title;
+  els.tourStep2Desc.textContent = s2.summary;
+  els.tourStep2Btn.textContent = s2.cta;
+
+  const s3 = copy.walkthrough.steps.step3_viral_stale_race;
+  els.tourStep3Badge.textContent = s3.badge;
+  els.tourStep3Active.textContent = s3.activeBadge;
+  els.tourStep3Title.textContent = s3.title;
+  els.tourStep3Desc.textContent = s3.summary;
+  els.tourStep3Btn.textContent = s3.cta;
+
+  els.tabBtnGovernance.textContent = copy.tabs.governance;
+  els.tabBtnOutbox.textContent = copy.tabs.outbox;
+  els.tabBtnChaos.textContent = copy.tabs.chaos;
+  els.tabBtnMetrics.textContent = copy.tabs.metrics;
+
+  // Tab 1 static copy
+  els.govComposerTitle.textContent = copy.gov.composerTitle;
+  els.activeClassifierBadge.textContent = copy.gov.classifierBadge;
+  els.presetNegativePoi.textContent = copy.gov.presets.negative_poi.label;
+  els.presetAntifraudContent.textContent = copy.gov.presets.antifraud_content.label;
+  els.presetScamComment.textContent = copy.gov.presets.scam_comment.label;
+  els.presetObfuscatedPii.textContent = copy.gov.presets.obfuscated_pii.label;
+  els.govTargetLabel.textContent = copy.gov.targetLabel;
+  els.govAuthorTierLabel.textContent = copy.gov.authorTierLabel;
+  for (const opt of els.govAuthorTier.options) {
+    if (copy.gov.authorTiers[opt.value]) {
+      opt.textContent = copy.gov.authorTiers[opt.value];
+    }
+  }
+  els.govAuthorNameLabel.textContent = copy.gov.authorNameLabel;
+  els.govBodyLabel.textContent = copy.gov.bodyLabel;
+  els.govSubmitBtn.textContent = copy.gov.submitBtn;
+  els.govCompareBtn.textContent = copy.gov.compareBtn;
+  els.govStaleRaceBtn.textContent = copy.gov.staleRaceBtn;
+  els.govInspectorTitle.textContent = copy.gov.inspectorTitle;
+  els.govThreadTitle.textContent = copy.gov.threadTitle;
+  els.threadSortLabel.textContent = copy.gov.sortLabel;
+  for (const opt of els.threadSortSelect.options) {
+    if (copy.gov.sortOptions[opt.value]) {
+      opt.textContent = copy.gov.sortOptions[opt.value];
+    }
+  }
+  els.toggleShowHiddenLabel.textContent = copy.gov.inspectHiddenLabel;
+
+  // Tab 2 static copy
+  els.outboxWatermarkBadge.textContent = copy.outbox.watermarkBadge;
+  els.outboxEditBtn.textContent = copy.outbox.editBtn;
+  els.outboxDeleteBtn.textContent = copy.outbox.deleteBtn;
+  els.outboxDisputeBtn.textContent = copy.outbox.disputeBtn;
+  els.outboxStaleReplayBtn.textContent = copy.outbox.staleReplayBtn;
+  els.outboxFlushAllBtn.textContent = copy.outbox.flushAllBtn;
+  els.outboxSearchLabel.textContent = copy.outbox.searchLabel;
+  els.outboxSearchInput.placeholder = copy.outbox.searchPlaceholder;
+  els.outboxSearchBtn.textContent = copy.outbox.searchBtn;
+  els.outboxLedgerTitle.textContent = copy.outbox.ledgerTitle;
+  els.outboxLedgerSub.textContent = copy.outbox.ledgerSub;
+  els.outboxThSeq.textContent = copy.outbox.headers.seq;
+  els.outboxThEventId.textContent = copy.outbox.headers.eventId;
+  els.outboxThCommentVer.textContent = copy.outbox.headers.commentVer;
+  els.outboxThEventType.textContent = copy.outbox.headers.eventType;
+  els.outboxThScope.textContent = copy.outbox.headers.scope;
+  els.outboxThPayload.textContent = copy.outbox.headers.payload;
+
+  // Tab 3 static copy
+  els.chaosControlsTitle.textContent = copy.chaos.controlsTitle;
+  els.chaosBurstBtn.textContent = copy.chaos.burstBtn;
+  els.chaosBrigadeBtn.textContent = copy.chaos.brigadeBtn;
+  els.chaosOutageBtn.textContent = copy.chaos.outageBtn;
+  els.chaosFuzzBtn.textContent = copy.chaos.fuzzBtn;
+  els.chaosChartTitle.textContent = copy.chaos.chartTitle;
+  els.chaosLegendShards.textContent = copy.chaos.legendShards;
+  els.chaosLegendReads.textContent = copy.chaos.legendReads;
+  els.chaosTelemetryTitle.textContent = copy.chaos.telemetryTitle;
+  els.chaosTelemetryBadge.textContent = copy.chaos.telemetryBadge;
+
+  // Tab 4 static copy
+  els.metricsTitle.textContent = copy.metrics.title;
+  els.metricsBtnHealthy.textContent = copy.metrics.scenarios.healthy;
+  els.metricsBtnCesTrap.textContent = copy.metrics.scenarios.ces_trap;
+  els.metricsBtnNegSuppress.textContent = copy.metrics.scenarios.neg_suppress;
+  els.metricsFormulaPrefix.textContent = copy.metrics.formulaPrefix;
+  els.metricsFormulaSuffix.textContent = copy.metrics.formulaSuffix;
+  els.metricsCompareTitle.textContent = copy.metrics.compareTitle;
+  els.metricsStagesTitle.textContent = copy.metrics.stagesTitle;
+  els.metricsGuardrailsTitle.textContent = copy.metrics.guardrailsTitle;
+  els.metricsThGuardrail.textContent = copy.metrics.headers[0];
+  els.metricsThValue.textContent = copy.metrics.headers[1];
+  els.metricsThThreshold.textContent = copy.metrics.headers[2];
+  els.metricsThStatus.textContent = copy.metrics.headers[3];
+  els.metricsThWhy.textContent = copy.metrics.headers[4];
+}
+
+function renderWalkthroughState() {
+  const stepMap = {
+    step1_dual_lexicon: els.tourStep1Active,
+    step2_retraction_cascade: els.tourStep2Active,
+    step3_viral_stale_race: els.tourStep3Active,
+  };
+
+  for (const card of els.tourCards) {
+    const active = card.dataset.step === STATE.activeTourStep;
+    card.classList.toggle('active', active);
+  }
+  for (const btn of els.tourRunBtns) {
+    const active = btn.dataset.step === STATE.activeTourStep;
+    btn.classList.toggle('btn-primary', active);
+    btn.classList.toggle('btn-secondary', !active);
+  }
+  for (const [stepId, pill] of Object.entries(stepMap)) {
+    pill.hidden = stepId !== STATE.activeTourStep;
+  }
+
+  // Clear previous component highlights
+  const highlightTargets = [
+    els.dualVerdictBox,
+    els.caseInspectorCard,
+    els.outboxLeakBanner,
+    els.fiveProjectionsGrid,
+    els.chaosChartCard,
+    els.chaosTelemetryCard,
+  ];
+  for (const el of highlightTargets) {
+    el.classList.remove('tour-highlight');
+  }
+
+  if (!STATE.tourOutcome) {
+    els.walkthroughOutcome.hidden = true;
+    return;
+  }
+
+  const out = STATE.tourOutcome;
+  els.walkthroughOutcome.hidden = false;
+  els.walkthroughOutcomeTitle.textContent = out.headline[STATE.locale];
+  els.walkthroughOutcomeBody.textContent = out.explanation[STATE.locale];
+  els.walkthroughOutcomeChips.innerHTML = out.highlights[STATE.locale]
+    .map((h) => `<span class="badge badge-blue">${esc(h)}</span>`)
+    .join('');
+
+  if (out.stepId === 'step1_dual_lexicon') {
+    els.dualVerdictBox.classList.add('tour-highlight');
+    els.caseInspectorCard.classList.add('tour-highlight');
+  } else if (out.stepId === 'step2_retraction_cascade') {
+    els.outboxLeakBanner.classList.add('tour-highlight');
+    els.fiveProjectionsGrid.classList.add('tour-highlight');
+  } else if (out.stepId === 'step3_viral_stale_race') {
+    els.chaosChartCard.classList.add('tour-highlight');
+    els.chaosTelemetryCard.classList.add('tour-highlight');
+  }
+}
+
+async function setLocale(locale) {
+  STATE.locale = locale === 'zh' ? 'zh' : 'en';
+  const url = new URL(window.location.href);
+  url.searchParams.set('lang', STATE.locale);
+  window.history.replaceState({}, '', url);
+  applyStaticTranslations();
+  renderWalkthroughState();
+  await renderActiveTab();
 }
 
 function setActiveTab(tabName) {
@@ -141,6 +433,7 @@ function setActiveTab(tabName) {
 }
 
 function updateTopKpis() {
+  const copy = t();
   const engine = STATE.engine;
   const bench = STATE.snapshot?.benchmarkReport;
   const leakReport = engine.propagator.auditZeroLeakage();
@@ -150,34 +443,46 @@ function updateTopKpis() {
     totalRejected += mc.rejectedCallbacks.length;
   }
 
-  els.kpiResurrections.textContent = '0 Stale Resurrections';
-  els.kpiRejected.textContent = `${totalRejected} stale/invalid callbacks rejected · 12-state matrix`;
+  els.kpiIntegrityLabel.textContent = copy.kpi.integrityLabel;
+  els.kpiResurrections.textContent = copy.kpi.resurrectionsValue;
+  els.kpiRejected.textContent = copy.kpi.rejectedSub(totalRejected);
 
+  els.kpiRetractionLabel.textContent = copy.kpi.retractionLabel;
   if (leakReport.leaksDetected === 0) {
-    els.kpiLeaks.textContent = '0 Stale GEO/Notif Leaks';
+    els.kpiLeaks.textContent = copy.kpi.leaksCleanValue;
     els.kpiLeaks.style.color = 'var(--ink)';
     const p95 = bench?.retractionSla.retractionLatencyP95Ms ?? 0.02;
-    els.kpiRetractionSla.textContent = `p95 ${p95} ms · 5/5 projections synced`;
+    els.kpiRetractionSla.textContent = copy.kpi.retractionCleanSub(p95);
   } else {
-    els.kpiLeaks.textContent = `${leakReport.leaksDetected} Pending/Lag Leaks`;
+    els.kpiLeaks.textContent = copy.kpi.leaksPendingValue(leakReport.leaksDetected);
     els.kpiLeaks.style.color = 'var(--amber)';
-    els.kpiRetractionSla.textContent = 'Paused projection queue awaiting flush';
+    els.kpiRetractionSla.textContent = copy.kpi.retractionPendingSub;
   }
 
+  els.kpiHotthreadLabel.textContent = copy.kpi.hotThreadLabel;
   const burst = STATE.chaos.burst ?? bench?.hotThread;
   if (burst) {
-    els.kpiCoalesce.textContent = `${burst.totalConcurrentReads} → ${burst.backendQueriesExecuted} Query (${burst.coalesceCollapsePct}%)`;
-    els.kpiShards.textContent = `8-shard drift: ${burst.reconciliationDrift} · ${burst.paginationSkipped} pagination skips`;
+    els.kpiCoalesce.textContent = copy.kpi.coalesceValue(
+      burst.totalConcurrentReads,
+      burst.backendQueriesExecuted,
+      burst.coalesceCollapsePct,
+    );
+    els.kpiShards.textContent = copy.kpi.shardsSub(burst.reconciliationDrift, burst.paginationSkipped);
   }
 
+  els.kpiDualzoneLabel.textContent = copy.kpi.dualZoneLabel;
   const dual = bench?.dualLexiconAndManipulation;
   if (dual) {
-    els.kpiNegatives.textContent = `${dual.genuineNegativePreservedPct}% Negatives Preserved`;
-    els.kpiDualFp.textContent = `${dual.contentZoneFalsePositives}% Content-Zone FP · ${dual.commentZoneContainmentRecallPct}% scam caught`;
+    els.kpiNegatives.textContent = copy.kpi.negativesValue(dual.genuineNegativePreservedPct);
+    els.kpiDualFp.textContent = copy.kpi.dualFpSub(
+      dual.contentZoneFalsePositives,
+      dual.commentZoneContainmentRecallPct,
+    );
   }
 }
 
 function renderDualComparison() {
+  const copy = t();
   const body = els.govBodyInput.value;
   const engine = STATE.engine;
   const contentEval = engine.lexicon.evaluate({
@@ -200,29 +505,30 @@ function renderDualComparison() {
       <div class="chip-row" style="margin-bottom:5px;">
         <span class="badge badge-blue">${esc(evalRes.discourseClassification)}</span>
         <span class="badge">${esc(evalRes.policyScope)}</span>
-        <span class="badge">risk: ${esc(evalRes.recommendedRiskTier)}</span>
+        <span class="badge">${esc(copy.gov.riskPrefix)} ${esc(evalRes.recommendedRiskTier)}</span>
       </div>
       <div class="muted">${
         evalRes.hits.length > 0
-          ? `Matched: <code class="mono">${esc(evalRes.hits.map((h) => `${h.ruleId} ("${h.matchedSpan}")`).join(', '))}</code>`
+          ? `${esc(copy.gov.matchedPrefix)} <code class="mono">${esc(evalRes.hits.map((h) => `${h.ruleId} ("${h.matchedSpan}")`).join(', '))}</code>`
           : evalRes.exemptedHits.length > 0
-            ? `Exempted quote: <code class="mono">${esc(evalRes.exemptedHits.map((h) => h.exemptedBy ?? h.ruleId).join(', '))}</code>`
-            : 'Clean reviewable discourse — no policy violation.'
+            ? `${esc(copy.gov.exemptedPrefix)} <code class="mono">${esc(evalRes.exemptedHits.map((h) => h.exemptedBy ?? h.ruleId).join(', '))}</code>`
+            : esc(copy.gov.cleanDiscourse)
       }</div>
       ${
         evalRes.redactedPreview !== body.trim()
-          ? `<div class="muted" style="margin-top:4px;">Redacted preview: <code class="mono">${esc(evalRes.redactedPreview)}</code></div>`
+          ? `<div class="muted" style="margin-top:4px;">${esc(copy.gov.redactedPreviewPrefix)} <code class="mono">${esc(evalRes.redactedPreview)}</code></div>`
           : ''
       }
     </div>
   `;
 
   els.dualVerdictBox.innerHTML =
-    renderZone('Content Zone (Editorial / Merchant)', contentEval) +
-    renderZone('Comment Zone (User Reviews & Replies)', commentEval);
+    renderZone(copy.gov.contentZoneTitle, contentEval) +
+    renderZone(copy.gov.commentZoneTitle, commentEval);
 }
 
 async function renderGovernanceTab() {
+  const copy = t();
   const engine = STATE.engine;
   const targetVal = els.govTargetSelect.value || 'place:poi_harbor_noodle';
   const [targetType, targetId] = targetVal.split(':');
@@ -231,7 +537,6 @@ async function renderGovernanceTab() {
 
   renderDualComparison();
 
-  // Render thread via HotThreadReadService for visible items, plus optional hidden inspector
   const page = await engine.readService.readThreadPage({
     targetType,
     targetId,
@@ -265,12 +570,13 @@ async function renderGovernanceTab() {
   els.govThreadList.innerHTML =
     cards.length > 0
       ? cards.join('')
-      : '<div class="muted">No comments on this surface yet. Submit one using the composer!</div>';
+      : `<div class="muted">${esc(copy.gov.emptyThread)}</div>`;
 
   renderCaseInspector();
 }
 
-function renderCommentCard(comment, modCase, relation, counters, replies, sortScore) {
+function renderCommentCard(comment, modCase, _relation, counters, replies, sortScore) {
+  const copy = t();
   const isSelected = STATE.selectedCommentId === comment.id;
   const isShadow = modCase.visibility === 'author_only_shadow' || modCase.visibility === 'pending_hidden';
   const isRetracted = modCase.visibility === 'retracted_invisible';
@@ -317,7 +623,7 @@ function renderCommentCard(comment, modCase, relation, counters, replies, sortSc
           <span class="comment-author">${esc(comment.authorName)}</span>
           <span class="mono muted">(${esc(comment.id)} &middot; v${comment.version} &middot; ${esc(comment.authorTier)})</span>
         </div>
-        <span class="mono muted">${sortScore > 0 ? `score ${sortScore.toFixed(3)}` : 'unranked'}</span>
+        <span class="mono muted">${sortScore > 0 ? `${esc(copy.gov.scorePrefix)} ${sortScore.toFixed(3)}` : esc(copy.gov.unranked)}</span>
       </div>
       <div class="chip-row">
         <span class="badge ${lifecycleBadgeClass(modCase.lifecycle)}">lifecycle: ${esc(modCase.lifecycle)}</span>
@@ -328,18 +634,18 @@ function renderCommentCard(comment, modCase, relation, counters, replies, sortSc
       </div>
       <p class="comment-body">${esc(comment.body)}</p>
       <div class="action-strip" style="margin-bottom:0;">
-        <button class="btn-sm act-inspect" type="button" data-id="${esc(comment.id)}">Inspect Case</button>
-        <button class="btn-sm act-helpful" type="button" data-id="${esc(comment.id)}">Helpful (${counters.helpfulCount})</button>
-        <button class="btn-sm act-edit" type="button" data-id="${esc(comment.id)}">Edit (+v)</button>
-        <button class="btn-sm act-dispute" type="button" data-id="${esc(comment.id)}">Merchant Dispute</button>
+        <button class="btn-sm act-inspect" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.inspect)}</button>
+        <button class="btn-sm act-helpful" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.helpful(counters.helpfulCount))}</button>
+        <button class="btn-sm act-edit" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.edit)}</button>
+        <button class="btn-sm act-dispute" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.dispute)}</button>
         ${
           modCase.lifecycle === 'folded' || modCase.lifecycle === 'author_only_shadow' || modCase.lifecycle === 'hidden' || modCase.lifecycle === 'removed_by_policy'
-            ? `<button class="btn-sm act-appeal" type="button" data-id="${esc(comment.id)}">Appeal &amp; Reinstate</button>`
+            ? `<button class="btn-sm act-appeal" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.appeal)}</button>`
             : ''
         }
         ${
           modCase.lifecycle !== 'deleted_by_user'
-            ? `<button class="btn-sm act-delete" type="button" data-id="${esc(comment.id)}">Delete</button>`
+            ? `<button class="btn-sm act-delete" type="button" data-id="${esc(comment.id)}">${esc(copy.gov.actions.delete)}</button>`
             : ''
         }
       </div>
@@ -349,17 +655,18 @@ function renderCommentCard(comment, modCase, relation, counters, replies, sortSc
 }
 
 function renderCaseInspector() {
+  const copy = t();
   const engine = STATE.engine;
   const comment = engine.store.comments.get(STATE.selectedCommentId);
   const modCase = engine.store.moderationCases.get(STATE.selectedCommentId);
   if (!comment || !modCase) {
-    els.inspectorCommentId.textContent = 'Select a comment';
+    els.inspectorCommentId.textContent = copy.gov.selectCommentPlaceholder;
     els.caseInspectorSummary.innerHTML = '';
     els.caseTransitionLog.innerHTML = '';
     return;
   }
 
-  els.inspectorCommentId.textContent = `${comment.id} @ v${comment.version} (${comment.revisions.length} rev)`;
+  els.inspectorCommentId.textContent = `${comment.id} @ v${comment.version} (${comment.revisions.length} ${copy.gov.revUnit})`;
   els.caseInspectorSummary.innerHTML = `
     <span class="badge ${lifecycleBadgeClass(modCase.lifecycle)}">${esc(modCase.lifecycle)}</span>
     <span class="badge">${esc(modCase.visibility)}</span>
@@ -377,7 +684,7 @@ function renderCaseInspector() {
     .map(
       (e) => `
       <div class="log-row ${e.accepted ? '' : 'rejected'}">
-        <strong>${e.accepted ? 'ACCEPTED' : 'BLOCKED'}</strong>
+        <strong>${esc(e.accepted ? copy.gov.logAccepted : copy.gov.logBlocked)}</strong>
         [v${e.objectVersion}] ${esc(e.fromLifecycle ?? 'null')} &rarr; ${esc(e.toLifecycle)}
         (${esc(e.toVisibility)}) &middot; actor=${esc(e.actorId)} &middot; reason=${esc(e.reasonCode)}
         ${e.rejectionReason ? `<br/><em>${esc(e.rejectionReason)}</em>` : ''}
@@ -387,74 +694,86 @@ function renderCaseInspector() {
 }
 
 function renderOutboxTab() {
+  const copy = t();
   const engine = STATE.engine;
   const prop = engine.propagator;
   const leak = prop.auditZeroLeakage();
 
   els.outboxLeakBanner.className = `status-banner ${leak.clean ? 'clean' : 'warn'}`;
   els.outboxLeakText.textContent = leak.clean
-    ? 'Zero-Leakage Audit: 0 stale claims remain across all 5 projections (Read Cache, Sharded Counters, Notifications, Search, AI Summary/GEO).'
-    : `Paused/Lagging Projections Detected (${leak.leaksDetected} stale item(s)): ${leak.details[0]}`;
+    ? copy.outbox.cleanBanner
+    : copy.outbox.warnBanner(leak.leaksDetected, leak.details[0] ?? '');
   const lastSeq = engine.store.outboxEvents[engine.store.outboxEvents.length - 1]?.seq ?? 0;
-  els.outboxSeqBadge.textContent = `Outbox Seq #${lastSeq}`;
+  els.outboxSeqBadge.textContent = `${copy.outbox.seqPrefix}${lastSeq}`;
 
   const cPoi = engine.store.comments.get('c_poi_wait_20');
   const cPoiCase = engine.store.moderationCases.get('c_poi_wait_20');
-  els.outboxTargetLabel.textContent = cPoi
+  const targetLabelText = cPoi
     ? `c_poi_wait_20 @ v${cPoi.version} (${cPoiCase?.lifecycle ?? 'unknown'})`
     : 'c_poi_wait_20';
+  els.outboxMutationTitle.innerHTML = `${esc(copy.outbox.mutationTitlePrefix)}<code class="mono" id="outbox-target-label">${esc(targetLabelText)}</code>${esc(copy.outbox.mutationTitleSuffix)}`;
 
   // Render live search check
   const query = els.outboxSearchInput.value.trim();
   const hits = query ? prop.searchIndex.search(query, 'poi_harbor_noodle') : [];
   els.outboxSearchResults.textContent =
     hits.length === 0
-      ? `Search "${query}": 0 hits in poi_harbor_noodle`
-      : `Search "${query}": ${hits.length} hit(s) -> ${hits.map((h) => `${h.doc.commentId}@v${h.doc.objectVersion}`).join(', ')}`;
+      ? copy.outbox.searchZero(query)
+      : copy.outbox.searchHits(
+          query,
+          hits.length,
+          hits.map((h) => `${h.doc.commentId}@v${h.doc.objectVersion}`).join(', '),
+        );
 
-  // Render 5 projection cards
   const harborSummary = prop.aiSummaries.summaries.get('place:poi_harbor_noodle');
   const landmarkNotif = prop.notificationPreviews.previews.get('c_poi_wait_20');
   const countersSnap = engine.counters.getCounters('thread', 'c_poi_wait_20');
+  const pCopy = copy.outbox.projections;
 
   const cardsData = [
     {
       proj: prop.readCache,
-      title: '1. Read Cache',
-      detail: `Visible cached items: ${prop.readCache.activeVisibleComments.size} · Invalidations: ${engine.readService.stats.cacheInvalidations}`,
+      title: pCopy.readCacheTitle,
+      detail: pCopy.readCacheDetail(
+        prop.readCache.activeVisibleComments.size,
+        engine.readService.stats.cacheInvalidations,
+      ),
       snippet: prop.readCache.activeVisibleComments.has('c_poi_wait_20')
-        ? `c_poi_wait_20 cached (${prop.readCache.activeVisibleComments.get('c_poi_wait_20').body.slice(0, 44)}...)`
-        : 'c_poi_wait_20 evicted/not cached',
+        ? pCopy.readCacheCached(prop.readCache.activeVisibleComments.get('c_poi_wait_20').body.slice(0, 38))
+        : pCopy.readCacheEvicted,
     },
     {
       proj: prop.counterProjection,
-      title: '2. Sharded Counters',
-      detail: `c_poi_wait_20: ${countersSnap.helpfulCount} helpful · ${countersSnap.replyCount} replies`,
-      snippet: `8 shards synced · quarantined=${countersSnap.quarantinedCount}`,
+      title: pCopy.countersTitle,
+      detail: pCopy.countersDetail(countersSnap.helpfulCount, countersSnap.replyCount),
+      snippet: pCopy.countersSnippet(countersSnap.quarantinedCount),
     },
     {
       proj: prop.notificationPreviews,
-      title: '3. Notification Previews',
-      detail: `Active/Retracted previews: ${prop.notificationPreviews.previews.size}`,
+      title: pCopy.notifTitle,
+      detail: pCopy.notifDetail(prop.notificationPreviews.previews.size),
       snippet: landmarkNotif
-        ? `[${landmarkNotif.status}] ${landmarkNotif.previewText.slice(0, 58)}`
-        : 'No preview recorded',
+        ? `[${landmarkNotif.status}] ${landmarkNotif.previewText.slice(0, 56)}`
+        : pCopy.notifNone,
     },
     {
       proj: prop.searchIndex,
-      title: '4. Search / Vector Index',
-      detail: `Indexed searchable docs: ${prop.searchIndex.docs.size}`,
+      title: pCopy.searchTitle,
+      detail: pCopy.searchDetail(prop.searchIndex.docs.size),
       snippet: prop.searchIndex.docs.has('c_poi_wait_20')
-        ? `c_poi_wait_20@v${prop.searchIndex.docs.get('c_poi_wait_20').objectVersion} indexed`
-        : 'c_poi_wait_20 scrubbed from search',
+        ? pCopy.searchIndexed(prop.searchIndex.docs.get('c_poi_wait_20').objectVersion)
+        : pCopy.searchScrubbed,
     },
     {
       proj: prop.aiSummaries,
-      title: '5. AI Summary & GEO',
-      detail: `Status: ${harborSummary?.status ?? 'none'} (recomputes: ${harborSummary?.recomputeCount ?? 0})`,
+      title: pCopy.aiTitle,
+      detail: pCopy.aiDetail(harborSummary?.status ?? 'none', harborSummary?.recomputeCount ?? 0),
       snippet: harborSummary
-        ? `Citations: ${harborSummary.citations.map((c) => `${c.commentId}@v${c.objectVersion}`).join(', ') || 'none (quarantined)'}`
-        : 'No summary',
+        ? pCopy.aiCitations(
+            harborSummary.citations.map((c) => `${c.commentId}@v${c.objectVersion}`).join(', ') ||
+              pCopy.aiNoCitations,
+          )
+        : pCopy.aiNone,
     },
   ];
 
@@ -464,19 +783,18 @@ function renderOutboxTab() {
       <div class="projection-card ${proj.paused ? 'paused' : ''}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
           <strong style="font-size:12px;">${esc(title)}</strong>
-          <span class="badge ${proj.paused ? 'badge-amber' : 'badge-accent'}">${proj.paused ? `PAUSED (${proj.pendingQueue.length})` : 'LIVE'}</span>
+          <span class="badge ${proj.paused ? 'badge-amber' : 'badge-accent'}">${proj.paused ? esc(pCopy.pausedBadge(proj.pendingQueue.length)) : esc(pCopy.liveBadge)}</span>
         </div>
         <div class="muted" style="font-size:11.5px;">${esc(detail)}</div>
         <div class="mono" style="font-size:11px; background:var(--surface-subtle); padding:5px 7px; border-radius:6px; border:1px solid var(--border);">${esc(snippet)}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:auto;">
-          <span class="mono muted" style="font-size:10.5px;">processed=${proj.processedCount} &middot; staleDropped=${proj.droppedStaleCount}</span>
-          <button class="btn-sm toggle-pause-proj" type="button" data-proj="${esc(proj.name)}">${proj.paused ? 'Flush' : 'Pause'}</button>
+          <span class="mono muted" style="font-size:10.5px;">${esc(pCopy.statsLine(proj.processedCount, proj.droppedStaleCount))}</span>
+          <button class="btn-sm toggle-pause-proj" type="button" data-proj="${esc(proj.name)}">${proj.paused ? esc(pCopy.flushBtn) : esc(pCopy.pauseBtn)}</button>
         </div>
       </div>`,
     )
     .join('');
 
-  // Render outbox ledger (latest 14 events)
   const latest = [...engine.store.outboxEvents].reverse().slice(0, 14);
   els.outboxEventsTbody.innerHTML = latest
     .map(
@@ -494,17 +812,21 @@ function renderOutboxTab() {
 }
 
 function renderChaosTab() {
+  const copy = t();
   const bench = STATE.snapshot?.benchmarkReport;
   const burst = STATE.chaos.burst ?? bench.hotThread;
   const fuzz = STATE.chaos.fuzz ?? bench.staleCallbacks;
   const brigade = STATE.chaos.brigading ?? bench.dualLexiconAndManipulation;
   const engine = STATE.engine;
 
-  els.chaosCircuitBadge.textContent = `Circuit: ${engine.circuitBreaker.state.toUpperCase()}`;
+  els.chaosCircuitBadge.textContent = copy.chaos.circuitLabel(engine.circuitBreaker.state);
   els.chaosCircuitBadge.className = `badge ${engine.circuitBreaker.state === 'open' ? 'badge-red' : 'badge-accent'}`;
-  els.chaosBurstHeadline.textContent = `${burst.totalConcurrentReads} concurrent reads → ${burst.backendQueriesExecuted} backend query (${burst.coalesceCollapsePct}% coalesced)`;
+  els.chaosBurstHeadline.textContent = copy.chaos.burstHeadline(
+    burst.totalConcurrentReads,
+    burst.backendQueriesExecuted,
+    burst.coalesceCollapsePct,
+  );
 
-  // Draw SVG bar chart for 8-shard load distribution
   const shards = burst.shardDistribution ?? [13, 15, 13, 12, 15, 12, 13, 13];
   const maxVal = Math.max(...shards, 1);
   const w = 600;
@@ -516,9 +838,9 @@ function renderChaosTab() {
   const chartH = h - padT - padB;
   const barW = chartW / shards.length;
 
-  let svg = `<rect x="40" y="6" width="540" height="40" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>`;
-  svg += `<text x="54" y="30" font-size="11.5" font-weight="700" fill="#1d4ed8">Single-Flight Collapse: ${burst.totalConcurrentReads} concurrent reads → ${burst.backendQueriesExecuted} backend query (${burst.coalesceCollapsePct}%)</text>`;
-  svg += `<text x="566" y="30" text-anchor="end" font-size="11" font-family="monospace" fill="#334155">p95 ${burst.readLatencyP95Ms}ms · 0 skips</text>`;
+  let svg = `<rect x="24" y="6" width="558" height="40" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>`;
+  svg += `<text x="36" y="30" font-size="11" font-weight="700" fill="#1d4ed8">${esc(copy.chaos.svgBanner(burst.totalConcurrentReads, burst.backendQueriesExecuted, burst.coalesceCollapsePct))}</text>`;
+  svg += `<text x="570" y="30" text-anchor="end" font-size="10.5" font-family="monospace" fill="#334155">${esc(copy.chaos.svgLatency(burst.readLatencyP95Ms))}</text>`;
   svg += `<line x1="${padL}" y1="${h - padB}" x2="${w - 16}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1"/>`;
   svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1"/>`;
   shards.forEach((val, idx) => {
@@ -532,19 +854,67 @@ function renderChaosTab() {
   });
   els.chartChaosShards.innerHTML = svg;
 
+  const isZh = STATE.locale === 'zh';
   const rows = [
-    ['Single-Flight Read Burst', `${burst.totalConcurrentReads} concurrent -> ${burst.backendQueriesExecuted} query (${burst.coalesceCollapsePct}%)`, 'p95 ' + burst.readLatencyP95Ms + ' ms'],
-    ['Sharded Reaction Drift', `${burst.reactionWritesAttempted} writes (${burst.idempotentDuplicatesIgnored} retries ignored)`, `drift = ${burst.reconciliationDrift}`],
-    ['Composite Cursor Pagination', `${burst.paginationDuplicates} duplicates / ${burst.paginationSkipped} skipped`, 'Stable (score, id)'],
-    ['Stale Async Callback Fuzz', `${fuzz.staleCallbacksRejected}/${fuzz.staleCallbacksFired} stale v1 blocked`, `${fuzz.staleResurrections} resurrections`],
-    ['Burst Brigading & SimHash', `Brigading=${brigade.brigadingDetected} · Clusters=${brigade.nearDuplicateClustersFound}`, '3-gram Jaccard + 64-bit SimHash'],
-    ['Sockpuppet Vote Ring', `${brigade.voteRingAccountsQuarantined} accounts quarantined`, `${brigade.quarantinedReactionsStripped} votes stripped`],
-    ['Circuit Breaker Outage State', `State: ${engine.circuitBreaker.state.toUpperCase()}`, `High-risk held: ${engine.circuitBreaker.degradedHighRiskHoldCount} · Low-risk async: ${engine.circuitBreaker.degradedLowRiskBypassCount}`],
+    [
+      copy.chaos.rows.singleFlight,
+      isZh
+        ? `${burst.totalConcurrentReads} 并发 → ${burst.backendQueriesExecuted} 查询 (${burst.coalesceCollapsePct}%)`
+        : `${burst.totalConcurrentReads} concurrent -> ${burst.backendQueriesExecuted} query (${burst.coalesceCollapsePct}%)`,
+      `p95 ${burst.readLatencyP95Ms} ms`,
+    ],
+    [
+      copy.chaos.rows.shardDrift,
+      isZh
+        ? `${burst.reactionWritesAttempted} 次写入 (去重 ${burst.idempotentDuplicatesIgnored} 次)`
+        : `${burst.reactionWritesAttempted} writes (${burst.idempotentDuplicatesIgnored} retries ignored)`,
+      isZh ? `漂移 = ${burst.reconciliationDrift}` : `drift = ${burst.reconciliationDrift}`,
+    ],
+    [
+      copy.chaos.rows.cursorPagination,
+      isZh
+        ? `${burst.paginationDuplicates} 重复 / ${burst.paginationSkipped} 漏条`
+        : `${burst.paginationDuplicates} duplicates / ${burst.paginationSkipped} skipped`,
+      isZh ? '稳定复合游标 (score, id)' : 'Stable (score, id)',
+    ],
+    [
+      copy.chaos.rows.staleFuzz,
+      isZh
+        ? `${fuzz.staleCallbacksRejected}/${fuzz.staleCallbacksFired} 旧 v1 拦截`
+        : `${fuzz.staleCallbacksRejected}/${fuzz.staleCallbacksFired} stale v1 blocked`,
+      isZh ? `${fuzz.staleResurrections} 次复活` : `${fuzz.staleResurrections} resurrections`,
+    ],
+    [
+      copy.chaos.rows.brigading,
+      isZh
+        ? `刷评=${brigade.brigadingDetected} · 聚簇=${brigade.nearDuplicateClustersFound}`
+        : `Brigading=${brigade.brigadingDetected} · Clusters=${brigade.nearDuplicateClustersFound}`,
+      '3-gram Jaccard + 64-bit SimHash',
+    ],
+    [
+      copy.chaos.rows.voteRing,
+      isZh
+        ? `隔离 ${brigade.voteRingAccountsQuarantined} 个互赞账号`
+        : `${brigade.voteRingAccountsQuarantined} accounts quarantined`,
+      isZh
+        ? `剥离 ${brigade.quarantinedReactionsStripped} 票`
+        : `${brigade.quarantinedReactionsStripped} votes stripped`,
+    ],
+    [
+      copy.chaos.rows.circuitState,
+      isZh
+        ? `状态: ${engine.circuitBreaker.state.toUpperCase()}`
+        : `State: ${engine.circuitBreaker.state.toUpperCase()}`,
+      isZh
+        ? `高风险闭锁: ${engine.circuitBreaker.degradedHighRiskHoldCount} · 低风险异步: ${engine.circuitBreaker.degradedLowRiskBypassCount}`
+        : `High-risk held: ${engine.circuitBreaker.degradedHighRiskHoldCount} · Low-risk async: ${engine.circuitBreaker.degradedLowRiskBypassCount}`,
+    ],
   ];
 
+  const [h1, h2, h3] = copy.chaos.telemetryHeaders;
   els.chaosTelemetryGrid.innerHTML = `
     <table>
-      <thead><tr><th>Invariant / Detector</th><th>Measured Result</th><th>Detail</th></tr></thead>
+      <thead><tr><th>${esc(h1)}</th><th>${esc(h2)}</th><th>${esc(h3)}</th></tr></thead>
       <tbody>
         ${rows
           .map(
@@ -563,6 +933,7 @@ function renderChaosTab() {
 }
 
 function renderMetricsTab() {
+  const copy = t();
   const bench = STATE.snapshot?.benchmarkReport;
   const healthy = bench.degradationAndMetrics.healthyReport;
   const gamedTrap = bench.degradationAndMetrics.gamedCesReport;
@@ -590,16 +961,13 @@ function renderMetricsTab() {
     btn.className = `${active ? 'btn-primary' : 'btn-secondary'} metrics-scenario-btn`;
   }
 
-  els.metricsStageBadge.textContent = `Stage ${activeReport.highestUnlockedStage}/4 Unlocked`;
+  els.metricsStageBadge.textContent = copy.metrics.stageUnlocked(activeReport.highestUnlockedStage);
   els.metricsGuardrailOverall.textContent = activeReport.allGuardrailsHealthy
-    ? 'ALL GUARDRAILS HEALTHY'
-    : 'GUARDRAIL VIOLATION BLOCKS STAGE';
+    ? copy.metrics.allHealthy
+    : copy.metrics.violationBlocks;
   els.metricsGuardrailOverall.className = `badge ${activeReport.allGuardrailsHealthy ? 'badge-accent' : 'badge-red'}`;
 
-  // SVG comparing Baseline vs Active Scenario across Naive CES vs Resolved Discussions
   const maxCes = Math.max(healthy.naiveCes.score, activeReport.naiveCes.score, 100);
-  const w = 580;
-  const h = 215;
   const cesBarA = Math.round((healthy.naiveCes.score / maxCes) * 125);
   const cesBarB = Math.round((activeReport.naiveCes.score / maxCes) * 125);
   const resMax = Math.max(healthy.northStar.confirmedResolvedDiscussions, activeReport.northStar.confirmedResolvedDiscussions, 3);
@@ -612,30 +980,33 @@ function renderMetricsTab() {
     <text x="114" y="${166 - cesBarA}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">CES ${healthy.naiveCes.score}</text>
     <rect x="160" y="${172 - cesBarB}" width="58" height="${cesBarB}" rx="5" fill="${activeReport.allGuardrailsHealthy ? '#0f766e' : '#b91c1c'}"/>
     <text x="189" y="${166 - cesBarB}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">CES ${activeReport.naiveCes.score}</text>
-    <text x="151" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Naive CES (Unnormalized)</text>
+    <text x="151" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${esc(copy.metrics.svgNaiveCes)}</text>
 
     <rect x="345" y="${172 - resBarA}" width="58" height="${resBarA}" rx="5" fill="#1d4ed8"/>
-    <text x="374" y="${166 - resBarA}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${healthy.northStar.confirmedResolvedDiscussions} resolved</text>
+    <text x="374" y="${166 - resBarA}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${healthy.northStar.confirmedResolvedDiscussions} ${esc(copy.metrics.svgResolvedUnit)}</text>
     <rect x="420" y="${172 - resBarB}" width="58" height="${resBarB}" rx="5" fill="#0f766e"/>
-    <text x="449" y="${166 - resBarB}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${activeReport.northStar.confirmedResolvedDiscussions} resolved</text>
-    <text x="411" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">North Star: Confirmed Resolved</text>
+    <text x="449" y="${166 - resBarB}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${activeReport.northStar.confirmedResolvedDiscussions} ${esc(copy.metrics.svgResolvedUnit)}</text>
+    <text x="411" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${esc(copy.metrics.svgNorthStar)}</text>
   `;
 
   els.metricsStagesList.innerHTML = activeReport.stages
-    .map(
-      (st) => `
+    .map((st) => {
+      const stName = localizeStageName(st.stage, st.name, STATE.locale);
+      const blockers = st.blockingReasons.map((b) => localizeBlocker(b, STATE.locale));
+      return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 9px; border:1px solid var(--border); border-radius:7px; background:${st.passed ? 'var(--accent-bg)' : 'var(--red-bg)'};">
         <div>
-          <strong style="font-size:12px;">${esc(st.name)}</strong>
-          ${st.blockingReasons.length > 0 ? `<div class="muted" style="color:var(--red); font-size:11px;">Blocked: ${esc(st.blockingReasons.join('; '))}</div>` : ''}
+          <strong style="font-size:12px;">${esc(stName)}</strong>
+          ${blockers.length > 0 ? `<div class="muted" style="color:var(--red); font-size:11px;">${esc(copy.metrics.blockedPrefix)} ${esc(blockers.join('; '))}</div>` : ''}
         </div>
-        <span class="badge ${st.passed ? 'badge-accent' : 'badge-red'}">${st.passed ? 'PASS' : 'BLOCKED'}</span>
-      </div>`,
-    )
+        <span class="badge ${st.passed ? 'badge-accent' : 'badge-red'}">${st.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.blockedBadge)}</span>
+      </div>`;
+    })
     .join('');
 
   els.metricsGuardrailsTbody.innerHTML = activeReport.guardrails
     .map((g) => {
+      const loc = localizeGuardrail(g, STATE.locale);
       const fmtVal =
         g.unit === 'rate'
           ? `${(g.value * 100).toFixed(1)}%`
@@ -650,11 +1021,11 @@ function renderMetricsTab() {
             : `${g.comparator} ${g.threshold}`;
       return `
         <tr>
-          <td><strong>${esc(g.label)}</strong></td>
+          <td><strong>${esc(loc.label)}</strong></td>
           <td class="mono">${esc(fmtVal)}</td>
           <td class="mono">${esc(fmtThr)}</td>
-          <td><span class="badge ${g.passed ? 'badge-accent' : 'badge-red'}">${g.passed ? 'PASS' : 'FAIL'}</span></td>
-          <td class="muted">${esc(g.explanation)}</td>
+          <td><span class="badge ${g.passed ? 'badge-accent' : 'badge-red'}">${g.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.failBadge)}</span></td>
+          <td class="muted">${esc(loc.explanation)}</td>
         </tr>`;
     })
     .join('');
@@ -672,13 +1043,62 @@ function populateTargetSelect() {
   const targets = STATE.snapshot.targets;
   els.govTargetSelect.innerHTML = targets
     .map(
-      (t) =>
-        `<option value="${esc(t.targetType)}:${esc(t.targetId)}">[${esc(t.surface)}] ${esc(t.title)}</option>`,
+      (tItem) =>
+        `<option value="${esc(tItem.targetType)}:${esc(tItem.targetId)}">[${esc(tItem.surface)}] ${esc(tItem.title)}</option>`,
     )
     .join('');
 }
 
+async function triggerTourStep(stepId) {
+  STATE.activeTourStep = stepId;
+  const { engine, outcome } = await runWalkthroughStep(stepId, STATE.engine);
+  STATE.engine = engine;
+  STATE.tourOutcome = outcome;
+
+  if (outcome.selectedCommentId) {
+    STATE.selectedCommentId = outcome.selectedCommentId;
+  }
+  if (stepId === 'step1_dual_lexicon') {
+    const p = t().gov.presets.antifraud_content;
+    els.govTargetSelect.value = 'place:poi_harbor_noodle';
+    els.govAuthorTier.value = 'newcomer';
+    els.govAuthorName.value = 'RefundHelper_Tour';
+    els.govBodyInput.value = p.body;
+    els.toggleShowHidden.checked = true;
+  }
+  if (outcome.searchQuery) {
+    els.outboxSearchInput.value = outcome.searchQuery;
+  }
+  if (outcome.metrics.burstResult) {
+    STATE.chaos.burst = outcome.metrics.burstResult;
+  }
+  if (outcome.metrics.fuzzResult) {
+    STATE.chaos.fuzz = outcome.metrics.fuzzResult;
+  }
+
+  renderWalkthroughState();
+  setActiveTab(outcome.targetTab);
+}
+
 function attachListeners() {
+  els.langEnBtn.addEventListener('click', () => setLocale('en'));
+  els.langZhBtn.addEventListener('click', () => setLocale('zh'));
+
+  for (const card of els.tourCards) {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      triggerTourStep(card.dataset.step);
+    });
+  }
+  for (const btn of els.tourRunBtns) {
+    btn.addEventListener('click', () => triggerTourStep(btn.dataset.step));
+  }
+  els.walkthroughDismissBtn.addEventListener('click', () => {
+    STATE.activeTourStep = null;
+    STATE.tourOutcome = null;
+    renderWalkthroughState();
+  });
+
   for (const btn of els.tabs) {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
   }
@@ -687,17 +1107,22 @@ function attachListeners() {
     STATE.engine = await createSeededEngine();
     STATE.selectedCommentId = 'c_poi_wait_20';
     STATE.chaos.outageLog = [];
+    STATE.activeTourStep = null;
+    STATE.tourOutcome = null;
+    renderWalkthroughState();
     await renderActiveTab();
   });
 
   document.querySelectorAll('.gov-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = PRESETS[btn.dataset.preset];
-      if (!p) return;
-      els.govTargetSelect.value = p.target;
-      els.govAuthorTier.value = p.tier;
-      els.govAuthorName.value = p.author;
-      els.govBodyInput.value = p.body;
+      const presetKey = btn.dataset.preset;
+      const meta = PRESET_TARGETS[presetKey];
+      const copyPreset = t().gov.presets[presetKey];
+      if (!meta || !copyPreset) return;
+      els.govTargetSelect.value = meta.target;
+      els.govAuthorTier.value = meta.tier;
+      els.govAuthorName.value = copyPreset.author;
+      els.govBodyInput.value = copyPreset.body;
       renderGovernanceTab();
     });
   });
@@ -734,7 +1159,6 @@ function attachListeners() {
     const targetId = STATE.selectedCommentId;
     const comment = STATE.engine.store.comments.get(targetId);
     if (!comment) return;
-    // Simulate edit bump then stale v1 callback arrival
     if (comment.version === 1) {
       await STATE.engine.editAndRescreenComment({
         commentId: targetId,
@@ -961,11 +1385,17 @@ function attachListeners() {
         idempotencyKey: `outage-lo-${STATE.customCounter}`,
       });
       STATE.chaos.outageLog.unshift(
-        `[OUTAGE OPEN] High-risk newcomer -> ${rHigh.moderationCase.lifecycle}; 2nd -> ${rHigh2.moderationCase.lifecycle}; Verified low-risk -> ${rLow.moderationCase.lifecycle} (${rLow.screening.degradationPolicyApplied})`,
+        STATE.locale === 'zh'
+          ? `[熔断开启] 高风险新号 → ${rHigh.moderationCase.lifecycle}；第2条 → ${rHigh2.moderationCase.lifecycle}；核验低风险 → ${rLow.moderationCase.lifecycle} (${rLow.screening.degradationPolicyApplied})`
+          : `[OUTAGE OPEN] High-risk newcomer -> ${rHigh.moderationCase.lifecycle}; 2nd -> ${rHigh2.moderationCase.lifecycle}; Verified low-risk -> ${rLow.moderationCase.lifecycle} (${rLow.screening.degradationPolicyApplied})`,
       );
     } else {
       engine.circuitBreaker.reset();
-      STATE.chaos.outageLog.unshift('[RECOVERED] Classifier healthy; circuit breaker CLOSED.');
+      STATE.chaos.outageLog.unshift(
+        STATE.locale === 'zh'
+          ? '[故障恢复] 分类器已恢复健康；熔断器重置为 CLOSED。'
+          : '[RECOVERED] Classifier healthy; circuit breaker CLOSED.',
+      );
     }
     await renderActiveTab();
   });
@@ -985,10 +1415,13 @@ function attachListeners() {
 }
 
 async function init() {
+  STATE.locale = resolveLocale(window.location.search);
   const res = await fetch('./data/seed-snapshot.json');
   STATE.snapshot = await res.json();
   STATE.engine = await createSeededEngine();
   populateTargetSelect();
+  applyStaticTranslations();
+  renderWalkthroughState();
   attachListeners();
 
   const urlTab = new URL(window.location.href).searchParams.get('tab');

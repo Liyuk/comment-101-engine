@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const benchReport = await runFullBenchmarkSuite();
 
   const snapshot = {
-    version: '1.0.0',
+    version: '1.1.0',
     seed: SYNTHETIC_SEED,
     perspectiveSunsetNotice: PERSPECTIVE_SUNSET_NOTICE,
     targets: SEED_TARGETS,

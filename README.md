@@ -1,12 +1,17 @@
 # comment-101-engine
 
-[中文说明](./README.zh-CN.md) · [Interactive Workbench (GitHub Pages)](https://liyuk.github.io/comment-101-engine/) · [Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md) · [Project Story](./docs/PROJECT_STORY.md)
+[中文说明](./README.zh-CN.md) · [Interactive Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md) · [Project Story](./docs/PROJECT_STORY.md)
 
-**Zero-runtime-dependency Node 24 + TypeScript reference engine for non-boolean comment governance, dual-zone risk lexicons, hot-thread single-flight shielding, and 5-projection retraction propagation.**
+**Zero-runtime-dependency Node 24 + TypeScript reference engine (`v1.1.0`) for non-boolean comment governance, dual-zone risk lexicons, hot-thread single-flight shielding, and 5-projection retraction propagation.**
+
+> ### Positioning & Production Adaptation Boundary
+> - **What this is**: An executable reference architecture and failure-mode simulator for **mid/large UGC comment platforms** (merchant reviews, POIs, commerce feeds, Q&A communities) based on the 5-chapter [*Comment Systems 101*](https://liyuk.com/writing/2026/10/comment-101/) series.
+> - **Is it production-ready?** Its **pure-TypeScript core modules** (12-state optimistic-locked moderation state machine, Content-Zone vs Comment-Zone dual lexicons, single-flight coalescing, 8-shard counters, monotonic versioned outbox) reflect real production contracts and can be lifted into production services; however, this repo deliberately runs on **in-memory simulated storage without Kafka/Redis/SQL** so you can inspect and chaos-test all 4 failure modes locally in milliseconds.
+> - **Not a personal blog plugin**: Looking for a drop-in anonymous comment box for an Astro personal blog? Use **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)** instead!
 
 Lightweight self-hosted comment widgets (`Remark42`, `Artalk`, `Isso`, `Coral`) treat moderation as boolean flags or single word blacklists (with Coral's toxicity plugin tied to Jigsaw Perspective API, shutting down **December 31, 2026**), while OSS Trust & Safety suites (`ROOST Osprey/Coop`) ship six+ heavy infrastructure dependencies with zero comment/thread/POI domain primitives. Neither ships a verifiable outbox retracting deleted or overturned claims from downstream Search, Notification Previews, and AI Summaries / GEO citations.
 
-`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript implementing the five-part [*Comment Systems 101*](https://liyuk.com/writing/2026/10/comment-101/) architecture.
+`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript — including a **bilingual (`EN / 中文`) interactive workbench** with a **3-Step Guided Tour** (Dual-Zone Lexicon, 5-Projection Retraction Cascade, 500× Viral Spike & Stale-Callback Race).
 
 ![Governance & Dual-Zone Lexicon Workbench](./docs/screenshots/hero.webp)
 
@@ -58,7 +63,7 @@ git clone https://github.com/Liyuk/comment-101-engine.git
 cd comment-101-engine
 npm ci
 npm run typecheck   # Strict tsc --noEmit
-npm test            # 14/14 unit & integration tests (node --test)
+npm test            # 17/17 unit & integration tests (node --test)
 npm run bench       # Reproducible Seed=20261214 adversarial benchmark
 npm run build:demo  # Compiles ESM modules to docs/lib/ + docs/data/seed-snapshot.json
 ```

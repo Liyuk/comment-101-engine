@@ -8,3 +8,5 @@ export * from './metrics/evaluation.ts';
 export * from './engine.ts';
 export * from './fixtures/seed-20261214.ts';
 export * from './bench/suite.ts';
+export * from './workbench/i18n.ts';
+export * from './workbench/walkthrough.ts';

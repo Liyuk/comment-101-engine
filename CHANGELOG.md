@@ -2,6 +2,14 @@
 
 All notable changes to `comment-101-engine` are documented in this file.
 
+## [1.1.0] - 2026-12-14
+
+### Added
+- **Crystal-Clear Positioning & Production-Boundary Banner (`docs/index.html`, `src/workbench/i18n.ts`, `README.md`, `README.zh-CN.md`, `docs/PROJECT_STORY.md`)**: Explains in 5 seconds what `comment-101-engine` is (executable reference architecture and failure-mode simulator for mid/large UGC comment platforms), its production adaptation boundary (pure-TypeScript core modules reflect production contracts; repository runs on in-memory simulated storage without Kafka/Redis/SQL for millisecond chaos testing), and what it is NOT (pointing personal Astro blog users to `d1-anon-comments`).
+- **Guided 3-Step Interactive Walkthrough (`src/workbench/walkthrough.ts`, `docs/index.html`, `docs/app.js`)**: Adds 3 interactive Guided Tour / 导览剧本 cards right above the tabs so anyone can run Step 1 (Dual-Zone Lexicon), Step 2 (5-Projection Retraction Cascade), and Step 3 (500× Viral Spike & Stale-Callback Race) with one click, auto-navigating to the relevant state and highlighting live outcomes.
+- **Full ZH/EN Bilingual Interactive Workbench (`src/workbench/i18n.ts`, `?lang=zh|en`, `EN / 中文` toggle)**: Translates all 4 tabs, KPI cards, positioning banner, 3-step guided tour, dropdowns, action buttons, SVG chart labels, and guardrail matrices across English and Simplified Chinese.
+- **Bilingual & Walkthrough Test Coverage (`tests/workbench-i18n-and-walkthrough.test.ts`)**: Verifies `?lang=` resolution, 100% EN/ZH structural key parity, localized guardrail/stage tables, and all 3 deterministic guided walkthrough runs (`17/17` tests passing).
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

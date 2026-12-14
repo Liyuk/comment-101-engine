@@ -8,3 +8,5 @@ export * from "./metrics/evaluation.js";
 export * from "./engine.js";
 export * from "./fixtures/seed-20261214.js";
 export * from "./bench/suite.js";
+export * from "./workbench/i18n.js";
+export * from "./workbench/walkthrough.js";

@@ -23,7 +23,12 @@ translationKey: 2026/12/comment-101-engine
 
 等我回头在 2026 年 12 月的开源和商业方案里找现成参考实现时，发现两边正好各缺一块。自建评论组件（`Remark42`、`Artalk`、`Isso`、`Coral`）把精力放在前端挂件和基础 CRUD 上：审核状态往往压缩成 `IsPending`、`PendingApproval` 布尔字段或者单张关键词黑名单，其中 `Coral` 的内置毒性识别还绑在将于 **2026 年 12 月 31 日正式下线**的 Jigsaw Perspective API 上；反过来，开源 Trust & Safety 引擎 `ROOST Osprey` 和 `Coop` 虽然把规则和人工队列做得很重，却自带 Kafka、Druid、ClickHouse、Scylla 等六七套基础设施依赖，且完全不管评论线程深度、`place_id` 锚点、热点分片计数和下游搜索撤回。两边合在一起，中间刚好空出一块：缺一套不绑死重型中间件、能跑通“评论数据面 + 治理控制面 + 下游撤回面”的可验证参考引擎。
 
-于是我把那五篇专栏里拆过的边界约束写成了 [`comment-101-engine`](https://github.com/Liyuk/comment-101-engine)：零第三方运行时依赖的 Node 24 + TypeScript 内核，配一套确定性对抗压测脚本，以及可以直接点开操作的[在线交互工作台](https://liyuk.github.io/comment-101-engine/)。
+于是我把那五篇专栏里拆过的边界约束写成了 [`comment-101-engine`](https://github.com/Liyuk/comment-101-engine)：零第三方运行时依赖的 Node 24 + TypeScript 内核，配一套确定性对抗压测脚本，以及支持 `中文 / EN` 双语切换与 **3 步交互导览剧本**的[在线交互工作台](https://liyuk.github.io/comment-101-engine/)。
+
+> **定位说明 · 它是什么 / 不是什么 / 生产适配边界**
+> - **这是什么**：面向**中大型 UGC 评论平台**（商家点评、POI 地点、商品 Feed、问答社区）的可运行参考架构与故障模拟器，基于《评论101》五篇专栏。
+> - **能否直接用于生产？**：其**纯 TypeScript 内核模块**（12 态乐观锁状态机、内容区 vs 评论区双词表、单飞合并、8 分片计数、单调版本 Outbox）反映真实生产契约，可直接迁入业务服务；本仓库刻意运行在**内存模拟存储（无 Kafka / Redis / SQL）**上，方便在毫秒内本地复现与混沌压测全部 4 类生产故障。
+> - **不是个人博客插件**：如果你只需要给 Astro 个人博客挂一个匿名评论框，请直接使用 **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**。
 
 ## 四层边界怎么在代码里互相卡住
 
@@ -93,7 +98,7 @@ flowchart LR
 
 ## 目前的状态与明确不做什么
 
-当前仓库处于 `v1.0.0` 可运行状态（`active`）：严格 `tsc --noEmit` 通过，`node --test` 共 **14/14** 项单元与集成测试全部通过，确定性 `npm run bench` 通过，GitHub Pages 四页签工作台在无头 Chrome（`1440×900`）下交互与截图均已验证、零控制台报错。
+当前仓库处于 `v1.1.0` 可运行状态（`active`）：严格 `tsc --noEmit` 通过，`node --test` 共 **17/17** 项单元与集成测试全部通过，确定性 `npm run bench` 通过，GitHub Pages 中英双语工作台（含 3 步导览剧本与 4 页签控制台）在无头 Chrome（`1440×900`）下交互与截图均已验证、零控制台报错。
 
 这套实现刻意保持了三项工程约束带来的局限：第一，当前存储和单飞合并器运行在单进程内存中，虽然数据结构已按分片与事务边界写死，跨多实例部署时仍需将分片写入与 Outbox 接到 PostgreSQL + Redis；第二，默认 `MockMLClassifier` 是为离线可复现性准备的语义模拟器，生产部署需在 `BYOKModerationAdapter` 中接入实际模型密钥或自托管推理网关；第三，搜索投影采用轻量双语分词与向量倒排映射，规模化外部全文检索仍建议同步接入专用搜索引擎。
 

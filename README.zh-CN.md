@@ -1,14 +1,19 @@
 # comment-101-engine
 
-[English README](./README.md) · [在线交互工作台 (GitHub Pages)](https://liyuk.github.io/comment-101-engine/) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
+[English README](./README.md) · [在线交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
 
-**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
+**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎（`v1.1.0`）：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
+
+> ### 定位说明 · 它是什么 / 不是什么 / 生产适配边界
+> - **这是什么**：面向**中大型 UGC 评论平台**（商家点评、POI 地点、商品 Feed、问答社区）的可运行参考架构与故障模拟器，完整实现[**《评论101》五篇专栏**](https://liyuk.com/writing/2026/10/comment-101/)中的产品、治理与工程契约。
+> - **能否直接用于生产？**：其**纯 TypeScript 内核模块**（12 态乐观锁审核状态机、内容区 vs 评论区双词表、单飞合并、8 分片计数、单调版本 Outbox）按真实生产契约编写，可直接迁入业务服务；本仓库刻意运行在**零依赖内存模拟存储（不含 Kafka / Redis / SQL）**之上，以便你在毫秒内本地复现并压测全部 4 类生产故障。
+> - **不是个人博客评论插件**：如果你只需要给 Astro 个人博客挂一个即插即用的匿名评论框，请直接使用 **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**！
 
 现有轻量化开源评论组件（`Remark42`、`Artalk`、`Isso`、`Coral`）普遍将审核状态压缩为布尔标记或单一词表（其中 Coral 的毒性检测强绑定将于 **2026 年 12 月 31 日下线** 的 Jigsaw Perspective API）；而重型风控平台（`ROOST Osprey/Coop`）则需要 6 套以上基础设施组件且完全缺少评论线程、POI/SKU 锚点与游标分页原语——两者均未实现在评论编辑、删除或申诉改判后从搜索、通知预览与 AI 摘要 / GEO 引用中自动撤回旧信息的事件链路。
 
-`comment-101-engine` 将[**《评论101》五篇专栏**](https://liyuk.com/writing/2026/10/comment-101/)中的产品、治理与工程约束落成可直接运行的 TypeScript 内核、对抗压测套件和静态交互工作台。
+`comment-101-engine` 内置完整的中英双语交互工作台（`中文 / EN` 一键切换与 `?lang=zh|en`）及 **3 步交互导览剧本**（双区词库隔离、5 路下游撤回传播、500× 热点冲击与旧回调竞态）。
 
-![评论治理与双区词表工作台截图](./docs/screenshots/hero.webp)
+![评论治理与双区词表中文工作台截图](./docs/screenshots/hero-zh.webp)
 
 ---
 
@@ -56,7 +61,7 @@ git clone https://github.com/Liyuk/comment-101-engine.git
 cd comment-101-engine
 npm ci
 npm run typecheck   # 严格 tsc --noEmit 检查
-npm test            # 14/14 单元与集成测试
+npm test            # 17/17 单元与集成测试
 npm run bench       # 运行 Seed=20261214 对抗压测套件
 npm run build:demo  # 重新生成 docs/lib/ 与 docs/data/seed-snapshot.json
 ```
