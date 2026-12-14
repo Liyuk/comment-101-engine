@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "outDir": "./docs/lib",
+    "rootDir": "./src",
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true
+  },
+  "include": [
+    "src/index.ts",
+    "src/domain/**/*.ts",
+    "src/governance/**/*.ts",
+    "src/runtime/**/*.ts",
+    "src/pipeline/**/*.ts",
+    "src/metrics/**/*.ts",
+    "src/fixtures/**/*.ts",
+    "src/bench/suite.ts"
+  ]
+}

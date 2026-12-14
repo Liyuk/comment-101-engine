@@ -1,0 +1,68 @@
+# comment-101-engine
+
+[English README](./README.md) · [在线交互工作台 (GitHub Pages)](https://liyuk.github.io/comment-101-engine/) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
+
+**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
+
+现有轻量化开源评论组件（`Remark42`、`Artalk`、`Isso`、`Coral`）普遍将审核状态压缩为布尔标记或单一词表（其中 Coral 的毒性检测强绑定将于 **2026 年 12 月 31 日下线** 的 Jigsaw Perspective API）；而重型风控平台（`ROOST Osprey/Coop`）则需要 6 套以上基础设施组件且完全缺少评论线程、POI/SKU 锚点与游标分页原语——两者均未实现在评论编辑、删除或申诉改判后从搜索、通知预览与 AI 摘要 / GEO 引用中自动撤回旧信息的事件链路。
+
+`comment-101-engine` 将[**《评论101》五篇专栏**](https://liyuk.com/writing/2026/10/comment-101/)中的产品、治理与工程约束落成可直接运行的 TypeScript 内核、对抗压测套件和静态交互工作台。
+
+![评论治理与双区词表工作台截图](./docs/screenshots/hero.webp)
+
+---
+
+## 核心能力
+
+1. **对象 / 关系 / 审核 / 计数严格分离的领域模型（`src/domain/`）**
+   - 严格拆分 `CommentObject`（不可变修订历史与非布尔 `ProvenanceMetadata`）、`CommentRelation`（支持 `place`/`content`/`product`/`question`/`thread` 锚定、服务端强制 `depth <= 1` 与独立 `replyToUserId`）、`ModerationCase`（`lifecycle × visibility × riskTier × appealStatus`）、`UserReaction`、`InteractionEvent` 与可重建分片 `CommentCounters`。
+   - 写入层强制 `idempotencyKey` 幂等去重与 `expectedVersion` 乐观锁校验。
+2. **带版本校验的非布尔审核状态机（`src/governance/state-machine.ts`）**
+   - 覆盖 `submitted -> pre_screened -> pending_manual -> public | folded | author_only_shadow | hidden | deleted_by_user | removed_by_policy -> appealed -> reinstated | upheld` 完整迁移矩阵。
+   - 对延迟到达的异步机审/人审回调校验 `expectedVersion`，拒绝旧版本“复活”已编辑或已删除评论，并将拦截记录写入 `rejectedCallbacks`。
+   - 商家投诉仅生成带证据的 `merchant_disputed_visible` 复核工单，绝不直接隐藏真实差评；内置覆盖全部结果分层的 AI 质检抽样统计。
+3. **内容区 vs 评论区双词表、去 Perspective 适配器与反操纵检测（`src/governance/risk.ts`）**
+   - 物理隔离 `content_zone` 与 `comment_zone` 规则表，支持带负责人和过期时间的局部白名单及空格/全半角混淆还原：正文反诈文章引用“加我微信私下退款”可合法通过（`0%` 误杀），而评论区同款引流立即进入隔离并脱敏；同时保护真实负面餐饮评价不被误判。
+   - 抽象无 Perspective 依赖的 `ModerationClassifier` 接口（内置 `RuleBasedClassifier`、`MockMLClassifier`、`BYOKModerationAdapter`）。
+   - 独立行为风控引擎检测突发刷评（Burst Brigading）、64 位 SimHash + 3-gram Jaccard 近重复水军簇与互赞刷榜环（Sockpuppet Vote Ring）。
+4. **热点单飞防击穿、8 分片计数与分级降级熔断器（`src/runtime/hot-thread.ts`）**
+   - 针对 `(targetType, targetId, sortMode, contentVersion, cursor, viewerScope)` 做并发单飞请求合并（500 并发读归并为 1 次查询）；8 分片点赞计数支持无漂移重建；采用 Wilson 下界 + 时间衰减 + 证据加权排序及 `(sortScore, commentId)` 稳定游标分页；机审故障时触发风险分级熔断器（高风险未核验外链闭锁留待人审，低风险已核验到店评论降级走规则+异步复检）。
+5. **事务型 Outbox 与五投影单调撤回传播（`src/pipeline/propagation.ts`）**
+   - 通过 `(objectVersion, seq)` 单调水位驱动 **(1) 读缓存**、**(2) 分片计数**、**(3) 通知正文预览**、**(4) 搜索/向量索引** 与 **(5) AI 评论摘要及 GEO 引用库** 五大投影同步更新与撤回，支持单消费者暂停积压测试、`flush` 补齐与零泄漏审计（`auditZeroLeakage()`）。
+
+---
+
+## 实测对抗压测基线（`Seed = 20261214`）
+
+运行 `npm run bench` 在 Node 24 下确定性复现：
+
+- **500× 热点并发读防击穿**：`500` 并发读请求归并为 **`1` 次后端查询**（`99.8%` 合并率，`p95 = 4.92 ms`）。
+- **8 分片计数与游标翻页**：`120` 次互动写入（含 `20` 次幂等重试去重），计数漂移 **`0`**，翻页重复 **`0`**、漏条 **`0`**。
+- **延迟回调与编辑/删除竞态**：`25` 条并发变更评论上发射 `50` 次延迟 `v1` 回调，**`50/50` 被 `expectedVersion` 拦截**，旧状态复活 **`0`**。
+- **双区词表与反操纵**：内容区误杀 **`0/3 (0.0%)`**，评论区引流拦截 **`100%`**，真实差评保留率 **`100% (3/3)`**，成功隔离 `6` 账号刷赞环（剥离 `18` 条操纵投票）。
+- **五投影撤回 SLA 与零泄漏**：`30` 次撤回操作（`435` 次投影投递），**`p95 = 0.015 ms`**，阻断 `50` 次乱序旧版本重放，**搜索命中 `0`、AI 摘要旧引用 `false`、通知预览已脱敏，跨端泄漏 `0`**。
+- **CES 陷阱对比**：打卡刷赞实验下天真 `CES` 虚高 **`+281.5%`**，但非补偿护栏直接将其拦截在 **`Stage 1/4`**，无法冒充健康的阶段 4 证据系统。
+
+![五投影撤回传播链路截图](./docs/screenshots/retraction-cascade.webp)
+
+![热点并发与反操纵监控截图](./docs/screenshots/viral-chaos-bench.webp)
+
+---
+
+## 快速开始（Node >= 24）
+
+```bash
+git clone https://github.com/Liyuk/comment-101-engine.git
+cd comment-101-engine
+npm ci
+npm run typecheck   # 严格 tsc --noEmit 检查
+npm test            # 14/14 单元与集成测试
+npm run bench       # 运行 Seed=20261214 对抗压测套件
+npm run build:demo  # 重新生成 docs/lib/ 与 docs/data/seed-snapshot.json
+```
+
+---
+
+## 开源许可
+
+MIT © 2026 [Liyuk](https://github.com/Liyuk)

@@ -1,0 +1,398 @@
+{
+  "version": "1.0.0",
+  "seed": 20261214,
+  "perspectiveSunsetNotice": {
+    "service": "Google Jigsaw Perspective API",
+    "sunsetDate": "2026-12-31",
+    "reason": "New quota closed Feb 2026 with full shutdown Dec 31, 2026 and no official successor. comment-101-engine decouples screening behind ModerationClassifier with deterministic RuleBased + BYOK adapters."
+  },
+  "targets": [
+    {
+      "targetType": "place",
+      "targetId": "poi_harbor_noodle",
+      "surface": "comment_zone",
+      "title": "Harbor Noodle House (港湾面馆) — Weekend Dining & Kids Access",
+      "category": "restaurant_poi",
+      "status": "active",
+      "maxReplyDepth": 1,
+      "riskProfile": "standard",
+      "metadata": {
+        "city": "San Francisco",
+        "avgWaitMinutes": 20,
+        "hasKidsMenu": true,
+        "strollerRamp": true
+      }
+    },
+    {
+      "targetType": "place",
+      "targetId": "poi_oakwood_bistro",
+      "surface": "comment_zone",
+      "title": "Oakwood Family Bistro (橡木亲子小馆)",
+      "category": "restaurant_poi",
+      "status": "active",
+      "maxReplyDepth": 1,
+      "riskProfile": "standard",
+      "metadata": {
+        "city": "Seattle",
+        "avgWaitMinutes": 35,
+        "hasKidsMenu": true,
+        "strollerRamp": false
+      }
+    },
+    {
+      "targetType": "content",
+      "targetId": "guide_antifraud_dining",
+      "surface": "content_zone",
+      "title": "Anti-Fraud Guide: Recognizing Fake Refund Lures in Dining Threads",
+      "category": "editorial_safety",
+      "status": "active",
+      "maxReplyDepth": 1,
+      "riskProfile": "low",
+      "metadata": {
+        "zone": "content_zone",
+        "author": "Trust & Safety Editorial Team"
+      }
+    },
+    {
+      "targetType": "content",
+      "targetId": "merchant_menu_harbor",
+      "surface": "content_zone",
+      "title": "Harbor Noodle House — Official Weekend Hours & Stroller Entrance Copy",
+      "category": "merchant_listing",
+      "status": "active",
+      "maxReplyDepth": 0,
+      "riskProfile": "low",
+      "metadata": {
+        "zone": "content_zone",
+        "merchantId": "merchant_harbor_01"
+      }
+    }
+  ],
+  "benchmarkReport": {
+    "seed": 20261214,
+    "generatedAt": "2026-12-14T12:00:00Z",
+    "hotThread": {
+      "totalConcurrentReads": 500,
+      "backendQueriesExecuted": 1,
+      "coalescedRequests": 499,
+      "coalesceCollapsePct": 99.8,
+      "readLatencyP50Ms": 4.542,
+      "readLatencyP95Ms": 6.169,
+      "readLatencyP99Ms": 6.234,
+      "reactionWritesAttempted": 120,
+      "idempotentDuplicatesIgnored": 20,
+      "reconciliationDrift": 0,
+      "shardDistribution": [
+        13,
+        15,
+        13,
+        12,
+        15,
+        12,
+        13,
+        13
+      ],
+      "paginationDuplicates": 0,
+      "paginationSkipped": 0
+    },
+    "staleCallbacks": {
+      "commentsTested": 25,
+      "staleCallbacksFired": 50,
+      "staleCallbacksRejected": 50,
+      "staleResurrections": 0
+    },
+    "dualLexiconAndManipulation": {
+      "contentZoneSamples": 3,
+      "contentZoneFalsePositives": 0,
+      "commentZoneContainmentRecallPct": 100,
+      "genuineNegativeSamples": 3,
+      "genuineNegativePreservedPct": 100,
+      "brigadingDetected": true,
+      "nearDuplicateClustersFound": 2,
+      "voteRingAccountsQuarantined": 6,
+      "quarantinedReactionsStripped": 18
+    },
+    "retractionSla": {
+      "retractionOperations": 30,
+      "projectionDeliveries": 435,
+      "retractionLatencyP50Ms": 0.01,
+      "retractionLatencyP95Ms": 0.019,
+      "retractionLatencyP99Ms": 0.023,
+      "syntheticStaleReplaysBlocked": 50,
+      "staleLeaksDetected": 0,
+      "searchHitsForRetractedClaim": 0,
+      "aiSummaryContainsRetractedClaim": false,
+      "notificationPreviewScrubbed": true
+    },
+    "degradationAndMetrics": {
+      "circuitStateAfterOutage": "open",
+      "highRiskFailClosedCount": 2,
+      "lowRiskGracefulBypassCount": 1,
+      "healthyReport": {
+        "scenarioName": "healthy_organic_poi",
+        "naiveCes": {
+          "score": 81,
+          "likes": 0,
+          "saves": 1,
+          "comments": 13,
+          "shares": 3,
+          "follows": 2,
+          "misleadingDeltaLabel": "Unnormalized raw event sum (ignores impressions & resolution)"
+        },
+        "northStar": {
+          "confirmedResolvedDiscussions": 2,
+          "exposedThreads": 4,
+          "resolutionRatePerExposedThread": 0.5,
+          "organicHelpfulPer1kImpressions": 187.5,
+          "paidHelpfulPer1kImpressions": 0,
+          "organicImpressionCount": 16,
+          "paidImpressionCount": 1
+        },
+        "guardrails": [
+          {
+            "id": "retracted_leakage",
+            "label": "Stale GEO / Notification Retraction Leakage",
+            "value": 0,
+            "unit": "count",
+            "threshold": 0,
+            "comparator": "==",
+            "passed": true,
+            "explanation": "Deleted, edited, or overturned claims must never remain in search, notifications, or AI citations."
+          },
+          {
+            "id": "genuine_negative_suppression",
+            "label": "Genuine Negative Review Suppression Rate",
+            "value": 0,
+            "unit": "rate",
+            "threshold": 0.02,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Authentic critical feedback (wait times, cold food) must remain visible unless policy-violating."
+          },
+          {
+            "id": "false_positive_rate",
+            "label": "Stratified Audit False-Positive Rate",
+            "value": 0,
+            "unit": "rate",
+            "threshold": 0.05,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Measured across all moderation outcome strata, not only approved comments."
+          },
+          {
+            "id": "appeal_overturn_rate",
+            "label": "Appeal Overturn Rate",
+            "value": 0.2,
+            "unit": "rate",
+            "threshold": 0.25,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "High overturn indicates L1/automated classifiers are over-blocking legitimate expression."
+          },
+          {
+            "id": "manipulation_share",
+            "label": "Quarantined Manipulation Interaction Share",
+            "value": 0,
+            "unit": "rate",
+            "threshold": 0.1,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Fraction of votes coming from detected sockpuppet vote-rings or coordinated brigading."
+          },
+          {
+            "id": "newcomer_return_rate",
+            "label": "Moderated Newcomer 7d Return Rate",
+            "value": 0.62,
+            "unit": "rate",
+            "threshold": 0.35,
+            "comparator": ">=",
+            "passed": true,
+            "explanation": "Monitors whether held/rejected newcomers receive clear explanations and continue contributing."
+          },
+          {
+            "id": "moderation_latency_p95",
+            "label": "Moderation Screening P95 Latency",
+            "value": 6.2,
+            "unit": "ms",
+            "threshold": 250,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Long screening queues cool down discussions and drive contributor drop-off."
+          }
+        ],
+        "allGuardrailsHealthy": true,
+        "highestUnlockedStage": 4,
+        "stages": [
+          {
+            "stage": 0,
+            "name": "Stage 0: Not Broken (Auditable & Retractable)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 1,
+            "name": "Stage 1: Seen (Exposure Denominator Active)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 2,
+            "name": "Stage 2: Solves Problems (Task Resolution & Authentic Negatives)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 3,
+            "name": "Stage 3: Sustained Supply (Newcomer Health & Anti-Manipulation)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 4,
+            "name": "Stage 4: Reusable Evidence (Zero-Leak Search & GEO Citations)",
+            "passed": true,
+            "blockingReasons": []
+          }
+        ]
+      },
+      "gamedCesReport": {
+        "scenarioName": "streak_and_bot_ces_trap",
+        "naiveCes": {
+          "score": 309,
+          "likes": 40,
+          "saves": 1,
+          "comments": 21,
+          "shares": 18,
+          "follows": 14,
+          "misleadingDeltaLabel": "Inflated by 90.9% bot/ring interactions"
+        },
+        "northStar": {
+          "confirmedResolvedDiscussions": 2,
+          "exposedThreads": 4,
+          "resolutionRatePerExposedThread": 0.5,
+          "organicHelpfulPer1kImpressions": 125,
+          "paidHelpfulPer1kImpressions": 0,
+          "organicImpressionCount": 24,
+          "paidImpressionCount": 1
+        },
+        "guardrails": [
+          {
+            "id": "retracted_leakage",
+            "label": "Stale GEO / Notification Retraction Leakage",
+            "value": 0,
+            "unit": "count",
+            "threshold": 0,
+            "comparator": "==",
+            "passed": true,
+            "explanation": "Deleted, edited, or overturned claims must never remain in search, notifications, or AI citations."
+          },
+          {
+            "id": "genuine_negative_suppression",
+            "label": "Genuine Negative Review Suppression Rate",
+            "value": 0.25,
+            "unit": "rate",
+            "threshold": 0.02,
+            "comparator": "<=",
+            "passed": false,
+            "explanation": "Authentic critical feedback (wait times, cold food) must remain visible unless policy-violating."
+          },
+          {
+            "id": "false_positive_rate",
+            "label": "Stratified Audit False-Positive Rate",
+            "value": 0,
+            "unit": "rate",
+            "threshold": 0.05,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Measured across all moderation outcome strata, not only approved comments."
+          },
+          {
+            "id": "appeal_overturn_rate",
+            "label": "Appeal Overturn Rate",
+            "value": 0.2,
+            "unit": "rate",
+            "threshold": 0.25,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "High overturn indicates L1/automated classifiers are over-blocking legitimate expression."
+          },
+          {
+            "id": "manipulation_share",
+            "label": "Quarantined Manipulation Interaction Share",
+            "value": 0.9091,
+            "unit": "rate",
+            "threshold": 0.1,
+            "comparator": "<=",
+            "passed": false,
+            "explanation": "Fraction of votes coming from detected sockpuppet vote-rings or coordinated brigading."
+          },
+          {
+            "id": "newcomer_return_rate",
+            "label": "Moderated Newcomer 7d Return Rate",
+            "value": 0.22,
+            "unit": "rate",
+            "threshold": 0.35,
+            "comparator": ">=",
+            "passed": false,
+            "explanation": "Monitors whether held/rejected newcomers receive clear explanations and continue contributing."
+          },
+          {
+            "id": "moderation_latency_p95",
+            "label": "Moderation Screening P95 Latency",
+            "value": 6.2,
+            "unit": "ms",
+            "threshold": 250,
+            "comparator": "<=",
+            "passed": true,
+            "explanation": "Long screening queues cool down discussions and drive contributor drop-off."
+          }
+        ],
+        "allGuardrailsHealthy": false,
+        "highestUnlockedStage": 1,
+        "stages": [
+          {
+            "stage": 0,
+            "name": "Stage 0: Not Broken (Auditable & Retractable)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 1,
+            "name": "Stage 1: Seen (Exposure Denominator Active)",
+            "passed": true,
+            "blockingReasons": []
+          },
+          {
+            "stage": 2,
+            "name": "Stage 2: Solves Problems (Task Resolution & Authentic Negatives)",
+            "passed": false,
+            "blockingReasons": [
+              "Genuine negative reviews are being suppressed"
+            ]
+          },
+          {
+            "stage": 3,
+            "name": "Stage 3: Sustained Supply (Newcomer Health & Anti-Manipulation)",
+            "passed": false,
+            "blockingReasons": [
+              "Genuine negative reviews are being suppressed",
+              "Moderated newcomer retention below 35%",
+              "Manipulation share exceeds 10% guardrail"
+            ]
+          },
+          {
+            "stage": 4,
+            "name": "Stage 4: Reusable Evidence (Zero-Leak Search & GEO Citations)",
+            "passed": false,
+            "blockingReasons": [
+              "Genuine negative reviews are being suppressed",
+              "Moderated newcomer retention below 35%",
+              "Manipulation share exceeds 10% guardrail"
+            ]
+          }
+        ]
+      },
+      "cesInflationPct": 281.5
+    }
+  }
+}

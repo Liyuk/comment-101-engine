@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>comment-101-engine — Governance, Dual-Lexicon &amp; Retraction Outbox Workbench</title>
+    <meta
+      name="description"
+      content="Interactive architecture workbench implementing Comment Systems 101: non-boolean versioned moderation state machine, Content vs Comment dual lexicons, 500x single-flight hot-thread shielding, and 5-projection retraction outbox."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%23fff'%3EC%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <div class="brand-row">
+            <h1>comment-101-engine</h1>
+            <span class="badge badge-accent">v1.0.0</span>
+            <span class="badge badge-blue">Seed 20261214 · Perspective-Free (Dec 31, 2026 Sunset Ready)</span>
+          </div>
+          <p class="subtitle">
+            Non-boolean versioned moderation state machine, Content-Zone vs Comment-Zone risk lexicons, hot-thread single-flight shield, and 5-projection retraction outbox.
+          </p>
+        </div>
+        <nav class="top-links" aria-label="Repository links and controls">
+          <button class="btn-secondary" id="reset-engine-btn" type="button">Reset Seed</button>
+          <a class="top-link" href="https://github.com/Liyuk/comment-101-engine" target="_blank" rel="noreferrer">GitHub Repo</a>
+          <a class="top-link" href="./COMPETITIVE_LANDSCAPE.md">Landscape</a>
+          <a class="top-link" href="./PROJECT_STORY.md">Project Story</a>
+        </nav>
+      </header>
+
+      <section class="kpi-grid" aria-label="Live architectural invariant metrics">
+        <div class="kpi-card">
+          <div class="kpi-label">Version &amp; Callback Integrity</div>
+          <div class="kpi-value" id="kpi-resurrections">0 Stale Resurrections</div>
+          <div class="kpi-sub" id="kpi-rejected">50/50 stale v1 callbacks blocked · 12-state matrix</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">5-Projection Retraction SLA</div>
+          <div class="kpi-value" id="kpi-leaks">0 Stale GEO/Notif Leaks</div>
+          <div class="kpi-sub" id="kpi-retraction-sla">p95 0.02 ms · Search &amp; AI Citations synced</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Hot-Thread Single-Flight Shield</div>
+          <div class="kpi-value" id="kpi-coalesce">500 → 1 Query (99.8%)</div>
+          <div class="kpi-sub" id="kpi-shards">8-shard counter drift: 0 · 0 pagination skips</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Dual-Zone &amp; Negative Reviews</div>
+          <div class="kpi-value" id="kpi-negatives">100% Negatives Preserved</div>
+          <div class="kpi-sub" id="kpi-dual-fp">0% Content-Zone false positives · 100% scam caught</div>
+        </div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Architecture workbench views">
+        <button class="tab-btn" role="tab" id="tab-btn-governance" aria-selected="true" aria-controls="panel-governance" data-tab="governance">
+          1. Governance &amp; Dual Lexicon
+        </button>
+        <button class="tab-btn" role="tab" id="tab-btn-outbox" aria-selected="false" aria-controls="panel-outbox" data-tab="outbox">
+          2. 5-Projection Retraction Cascade
+        </button>
+        <button class="tab-btn" role="tab" id="tab-btn-chaos" aria-selected="false" aria-controls="panel-chaos" data-tab="chaos">
+          3. Viral Chaos &amp; Anti-Manipulation
+        </button>
+        <button class="tab-btn" role="tab" id="tab-btn-metrics" aria-selected="false" aria-controls="panel-metrics" data-tab="metrics">
+          4. Metrics &amp; CES-Trap Guardrails
+        </button>
+      </div>
+
+      <!-- TAB 1: GOVERNANCE & DUAL LEXICON -->
+      <section class="panel active" id="panel-governance" role="tabpanel" aria-labelledby="tab-btn-governance">
+        <div class="two-col">
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span>Dual-Zone Submission &amp; Lexicon Evaluator</span>
+                <span class="badge badge-purple" id="active-classifier-badge">MockML + DualLexicon</span>
+              </div>
+
+              <div class="preset-strip" aria-label="Quick scenario presets">
+                <button class="btn-sm gov-preset" type="button" data-preset="negative_poi">Genuine Negative Review</button>
+                <button class="btn-sm gov-preset" type="button" data-preset="antifraud_content">Content-Zone Scam Quote</button>
+                <button class="btn-sm gov-preset" type="button" data-preset="scam_comment">Comment-Zone Scam Lure</button>
+                <button class="btn-sm gov-preset" type="button" data-preset="obfuscated_pii">Spaced WeChat + Phone PII</button>
+              </div>
+
+              <div class="field">
+                <label for="gov-target-select">Target Surface &amp; Entity</label>
+                <select id="gov-target-select"></select>
+              </div>
+
+              <div class="equal-two-col" style="gap: 8px; margin-bottom: 8px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="gov-author-tier">Author Tier</label>
+                  <select id="gov-author-tier">
+                    <option value="trusted_local">trusted_local (Verified Visit)</option>
+                    <option value="regular">regular (Standard User)</option>
+                    <option value="newcomer">newcomer (Unverified)</option>
+                    <option value="official">official (Editorial Desk)</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="gov-author-name">Author Name</label>
+                  <input id="gov-author-name" type="text" value="Wei (周末带娃家长)" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="gov-body-input">Comment / Content Copy</label>
+                <textarea id="gov-body-input">客观差评：周末带娃等了50分钟还没上菜，儿童餐太咸，推车进门台阶有点高，不推荐高峰期来。</textarea>
+              </div>
+
+              <div class="action-strip">
+                <button class="btn-primary" id="gov-submit-btn" type="button">Submit &amp; Screen</button>
+                <button class="btn-secondary" id="gov-compare-btn" type="button">Compare Content vs Comment Zone</button>
+                <button class="btn-secondary" id="gov-stale-race-btn" type="button">Simulate Stale v1 Callback</button>
+              </div>
+
+              <div class="dual-verdict-box" id="dual-verdict-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Selected ModerationCase &amp; Transition Audit Log</span>
+                <span class="mono" id="inspector-comment-id">—</span>
+              </div>
+              <div id="case-inspector-summary" class="chip-row"></div>
+              <div class="log-box" id="case-transition-log"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span>Authoritative Thread View (Depth &le; 1 · Wilson + Evidence Ranking)</span>
+                <div class="field-inline">
+                  <label for="thread-sort-select">Sort</label>
+                  <select id="thread-sort-select" style="width:auto; padding:4px 8px;">
+                    <option value="evidence">Evidence + Freshness</option>
+                    <option value="top">Wilson Top</option>
+                    <option value="newest">Newest</option>
+                    <option value="resolved">Resolved First</option>
+                  </select>
+                  <label class="field-inline" style="text-transform:none; font-weight:600; color:var(--ink-secondary);">
+                    <input id="toggle-show-hidden" type="checkbox" checked />
+                    Inspect Shadow/Hidden
+                  </label>
+                </div>
+              </div>
+              <div class="thread-list" id="gov-thread-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 5-PROJECTION RETRACTION CASCADE -->
+      <section class="panel" id="panel-outbox" role="tabpanel" aria-labelledby="tab-btn-outbox">
+        <div class="status-banner clean" id="outbox-leak-banner">
+          <span id="outbox-leak-text">Zero-Leakage Audit: 0 stale claims detected across all 5 projections.</span>
+          <span class="mono" id="outbox-seq-badge">Outbox Seq #0</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Lifecycle Mutation &amp; Retraction Trigger (POI Landmark: <code class="mono" id="outbox-target-label">c_poi_wait_20</code>)</span>
+            <span class="badge badge-blue">Monotonic (objectVersion, seq) Watermark</span>
+          </div>
+          <div class="action-strip">
+            <button class="btn-primary" id="outbox-edit-btn" type="button">1. Author Edit ("20分钟" &rarr; "45分钟")</button>
+            <button class="btn-danger" id="outbox-delete-btn" type="button">2. User Delete (Full Retract)</button>
+            <button class="btn-secondary" id="outbox-dispute-btn" type="button">3. Merchant Dispute (Keeps Visible)</button>
+            <button class="btn-secondary" id="outbox-stale-replay-btn" type="button">4. Replay Stale v1 Outbox Event</button>
+            <button class="btn-secondary" id="outbox-flush-all-btn" type="button">Flush All Paused Queues</button>
+          </div>
+
+          <div class="equal-two-col" style="gap:10px; margin-top:6px;">
+            <div class="field-inline" style="width:100%;">
+              <label for="outbox-search-input" style="white-space:nowrap;">Live Search Check</label>
+              <input id="outbox-search-input" type="text" value="20分钟" placeholder="Query e.g. 20分钟, 45分钟, 蒸蛋, stroller..." />
+              <button class="btn-secondary" id="outbox-search-btn" type="button" style="white-space:nowrap; flex-shrink:0;">Search Index</button>
+            </div>
+            <div id="outbox-search-results" class="mono muted" style="display:flex; align-items:center;"></div>
+          </div>
+        </div>
+
+        <div class="five-grid" id="five-projections-grid"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Transactional Outbox Event Ledger</span>
+            <span class="muted">Newest events first · Committed atomically with authoritative state</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Seq</th>
+                  <th>Event ID</th>
+                  <th>Comment@Ver</th>
+                  <th>Event Type</th>
+                  <th>Retraction Scope</th>
+                  <th>Payload Summary</th>
+                </tr>
+              </thead>
+              <tbody id="outbox-events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VIRAL CHAOS & ANTI-MANIPULATION -->
+      <section class="panel" id="panel-chaos" role="tabpanel" aria-labelledby="tab-btn-chaos">
+        <div class="card">
+          <div class="card-title">
+            <span>Chaos &amp; Adversarial Stress Controls (Live In-Browser Engine Execution)</span>
+            <span class="badge badge-accent" id="chaos-circuit-badge">Circuit: CLOSED</span>
+          </div>
+          <div class="action-strip" style="margin-bottom:0;">
+            <button class="btn-primary" id="chaos-burst-btn" type="button">1. Run 500&times; Viral Hot-Thread Spike</button>
+            <button class="btn-secondary" id="chaos-brigade-btn" type="button">2. Inject Brigading + 6-Account Vote Ring</button>
+            <button class="btn-danger" id="chaos-outage-btn" type="button">3. Toggle ML Classifier Outage (Circuit Breaker)</button>
+            <button class="btn-secondary" id="chaos-fuzz-btn" type="button">4. Run 50&times; Stale-Callback Race Fuzz</button>
+          </div>
+        </div>
+
+        <div class="equal-two-col">
+          <div class="chart-card">
+            <div class="card-title">
+              <span>Single-Flight Collapse &amp; 8-Shard Reaction Distribution</span>
+              <span class="mono" id="chaos-burst-headline">500 reads &rarr; 1 DB query</span>
+            </div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#0f766e;"></span>Shard Reaction Writes (0..7)</span>
+              <span><span class="legend-dot" style="background:#1d4ed8;"></span>Single-Flight Shielded Reads</span>
+            </div>
+            <svg id="chart-chaos-shards" viewBox="0 0 600 240" width="100%" height="240" role="img" aria-label="8-shard reaction distribution and single-flight collapse chart"></svg>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-title">
+              <span>Anti-Manipulation &amp; Degradation Telemetry</span>
+              <span class="badge badge-blue">Separated from Content Toxicity</span>
+            </div>
+            <div id="chaos-telemetry-grid" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: METRICS & CES-TRAP GUARDRAILS -->
+      <section class="panel" id="panel-metrics" role="tabpanel" aria-labelledby="tab-btn-metrics">
+        <div class="card">
+          <div class="card-title">
+            <span>North Star vs CES-Trap Inspector (Comment-101 Metrics)</span>
+            <div class="preset-strip" style="margin-bottom:0;">
+              <button class="btn-primary metrics-scenario-btn" type="button" data-scenario="healthy">Baseline: Healthy Organic POI</button>
+              <button class="btn-secondary metrics-scenario-btn" type="button" data-scenario="ces_trap">Trap A: Streak-Farming + Bot Ring</button>
+              <button class="btn-secondary metrics-scenario-btn" type="button" data-scenario="neg_suppress">Trap B: Suppressing Genuine Negatives</button>
+            </div>
+          </div>
+          <p class="muted" style="margin:4px 0 0;">
+            Naive <code class="mono">CES = likes&times;1 + saves&times;1 + comments&times;4 + shares&times;4 + follows&times;8</code> omits exposure denominators and rewards check-in farming. Non-compensatory guardrails refuse to let raw clicks offset safety or negative-review suppression.
+          </p>
+        </div>
+
+        <div class="equal-two-col">
+          <div class="chart-card">
+            <div class="card-title">
+              <span>CES Inflation vs Task-Anchored Resolution</span>
+              <span class="mono" id="metrics-stage-badge">Stage 4/4 Unlocked</span>
+            </div>
+            <svg id="chart-metrics-compare" viewBox="0 0 580 215" width="100%" height="215" role="img" aria-label="Naive CES vs exposure-normalized North Star chart"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Stages 0&ndash;4 Maturity Gate (Guardrail-Driven, Not Calendar Time)</span>
+            </div>
+            <div id="metrics-stages-list" class="thread-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Non-Compensatory Guardrails Matrix</span>
+            <span class="badge" id="metrics-guardrail-overall">ALL HEALTHY</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guardrail</th>
+                  <th>Measured Value</th>
+                  <th>Threshold</th>
+                  <th>Status</th>
+                  <th>Why Non-Compensatory</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-guardrails-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
