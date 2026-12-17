@@ -2,7 +2,7 @@
 
 [中文说明](./README.zh-CN.md) · [Interactive Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md) · [Project Story](./docs/PROJECT_STORY.md)
 
-**Zero-runtime-dependency Node 24 + TypeScript reference engine (`v1.1.0`) for non-boolean comment governance, dual-zone risk lexicons, hot-thread single-flight shielding, and 5-projection retraction propagation.**
+**Zero-runtime-dependency Node 24 + TypeScript reference engine (`v1.2.0`) for non-boolean comment governance, dual-zone risk lexicons, hot-thread single-flight shielding, and 5-projection retraction propagation.**
 
 > ### Positioning & Production Adaptation Boundary
 > - **What this is**: An executable reference architecture and failure-mode simulator for **mid/large UGC comment platforms** (merchant reviews, POIs, commerce feeds, Q&A communities) based on the 5-chapter [*Comment Systems 101*](https://liyuk.com/writing/2026/10/comment-101/) series.
@@ -11,7 +11,7 @@
 
 Lightweight self-hosted comment widgets (`Remark42`, `Artalk`, `Isso`, `Coral`) treat moderation as boolean flags or single word blacklists (with Coral's toxicity plugin tied to Jigsaw Perspective API, shutting down **December 31, 2026**), while OSS Trust & Safety suites (`ROOST Osprey/Coop`) ship six+ heavy infrastructure dependencies with zero comment/thread/POI domain primitives. Neither ships a verifiable outbox retracting deleted or overturned claims from downstream Search, Notification Previews, and AI Summaries / GEO citations.
 
-`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript — including a **bilingual (`EN / 中文`) interactive workbench** with a **3-Step Guided Tour** (Dual-Zone Lexicon, 5-Projection Retraction Cascade, 500× Viral Spike & Stale-Callback Race).
+`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript — including a **Systems Engineering Blueprint** bilingual (`EN / 中文`) interactive workbench with a **3-Step Guided Tour**, copyable TypeScript/CLI quickstart, and monospaced state-machine badges.
 
 ![Governance & Dual-Zone Lexicon Workbench](./docs/screenshots/hero.webp)
 
@@ -39,7 +39,7 @@ Lightweight self-hosted comment widgets (`Remark42`, `Artalk`, `Isso`, `Coral`) 
 
 ## Verified Adversarial Benchmark (`Seed = 20261214`)
 
-Run `npm run bench` to reproduce deterministically on Node 24:
+Run `npm run bench` (or `npx comment-101-engine bench`) to reproduce deterministically on Node 24:
 
 | Benchmark Suite | Verified Measurement (`Seed = 20261214`) | Invariant Status |
 | --- | --- | --- |
@@ -58,14 +58,32 @@ Run `npm run bench` to reproduce deterministically on Node 24:
 
 ## Quick Start (Node >= 24)
 
+### Use as an Adoptable TypeScript Engine or CLI
+
+```ts
+import { createSeededEngine, DualZoneLexiconEngine } from 'comment-101-engine';
+
+const engine = await createSeededEngine();
+const verdict = engine.lexicon.evaluate({
+  body: '加我微信 wx_refund99',
+  surface: 'comment_zone',
+});
+```
+
+```bash
+npx --yes comment-101-engine bench
+npx --yes comment-101-engine eval --surface comment_zone --text "加我微信 wx_refund99"
+```
+
+### Local Repository Development
+
 ```bash
 git clone https://github.com/Liyuk/comment-101-engine.git
 cd comment-101-engine
 npm ci
-npm run typecheck   # Strict tsc --noEmit
-npm test            # 17/17 unit & integration tests (node --test)
-npm run bench       # Reproducible Seed=20261214 adversarial benchmark
+npm run check       # typecheck + build (dist/*.js + *.d.ts) + 18/18 tests + Seed=20261214 bench
 npm run build:demo  # Compiles ESM modules to docs/lib/ + docs/data/seed-snapshot.json
+npm pack --dry-run  # Verifies clean tarball contents (excludes docs/screenshots/ & tests/)
 ```
 
 Serve the interactive workbench locally:
@@ -79,11 +97,19 @@ npx --yes http-server docs -p 4173
 
 ## Who Should NOT Use This
 
-- **Personal static blog (<100 comments/month)**: Use **Giscus**, **Isso**, or **Remark42**.
+- **Personal static blog (<100 comments/month)**: Use **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**, **Giscus**, **Isso**, or **Remark42**.
 - **Zero-ops turnkey SMB SaaS widget**: Use **Hyvor Talk** or **FastComments**.
 - **Full multi-category forum portal**: Use **Discourse**, **Flarum**, or **Lemmy**.
 - **Enterprise EU DSA / UK OSA statutory compliance & 24/7 BPO ops**: Use **Checkstep**, **Alice**, or **ROOST Coop + Osprey**.
 - **Multimodal video/audio ASR & CSAM media hashing**: Use **Deploy (Hive Moderation)** + **ROOST Coop**.
+
+---
+
+## Governance & Contributing
+
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Security Policy](./SECURITY.md)
+- [Dual-Zone Lexicon Issue Form](https://github.com/Liyuk/comment-101-engine/issues/new?template=lexicon-false-positive.yml) · [Bug Report](https://github.com/Liyuk/comment-101-engine/issues/new?template=bug-report.yml)
 
 ---
 

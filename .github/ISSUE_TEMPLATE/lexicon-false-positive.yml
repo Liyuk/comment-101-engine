@@ -1,0 +1,53 @@
+name: Dual-Zone Lexicon False Positive / Evasion
+description: Report a false positive in content_zone/comment_zone, genuine negative review mislabeling, or an obfuscated contact-lure evasion.
+title: "[Lexicon] "
+labels: ["lexicon", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use **synthetic / redacted test copy** only. Never include real phone numbers, order IDs, or private user PII.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Target Surface
+      description: Which zone evaluated the sample copy?
+      options:
+        - content_zone (Editorial / Merchant Notice)
+        - comment_zone (User Reviews & Replies)
+        - Both (Cross-Zone Comparison)
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_kind
+    attributes:
+      label: Issue Category
+      options:
+        - False Positive (Legitimate educational quote or genuine negative review blocked)
+        - False Negative / Evasion (Obfuscated scam lure or PII leak passed)
+        - Allowlist Scope Drift (Allowlist expired or matched unintended phrase)
+    validations:
+      required: true
+  - type: textarea
+    id: sample_text
+    attributes:
+      label: Sanitized Sample Copy
+      description: Copy or paste the synthetic input text (or run `npx comment-101-engine eval --surface ... --text "..."`).
+      placeholder: 'e.g. 反诈提醒：请勿相信“加我 wx_demo 退款”话术'
+    validations:
+      required: true
+  - type: textarea
+    id: actual_output
+    attributes:
+      label: Actual Evaluation Output
+      description: Paste the `DualLexiconEvaluation` JSON output (recommendedLifecycle, discourseClassification, matched ruleIds, redactedPreview).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Lifecycle & Classification
+      description: What lifecycle (`public`, `author_only_shadow`, `pending_manual`, `removed_by_policy`) and `discourseClassification` should occur, and why?
+    validations:
+      required: true

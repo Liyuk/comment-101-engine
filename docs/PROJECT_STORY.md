@@ -98,7 +98,7 @@ flowchart LR
 
 ## 目前的状态与明确不做什么
 
-当前仓库处于 `v1.1.0` 可运行状态（`active`）：严格 `tsc --noEmit` 通过，`node --test` 共 **17/17** 项单元与集成测试全部通过，确定性 `npm run bench` 通过，GitHub Pages 中英双语工作台（含 3 步导览剧本与 4 页签控制台）在无头 Chrome（`1440×900`）下交互与截图均已验证、零控制台报错。
+当前仓库处于 `v1.2.0` 可运行状态（`active`）：严格 `tsc --noEmit` 与 `npm run build`（产出带 `.d.ts` 类型声明的 `dist/` ESM 包与 `bin/comment-101-engine.js` CLI）均已通过，`node --test` 共 **18/18** 项单元与集成测试全部通过，确定性 `npm run bench` 与 `npm pack --dry-run` 验证通过，采用深色工程顶栏（`#0F172A`）与蓝图工作区（`#F4F7FB`）的 GitHub Pages 中英双语工作台（含 3 步导览剧本、可复制 TS/CLI 接入片段与 4 页签控制台）在无头 Chromium（`1440×900`）下交互与截图均已验证、零控制台报错。
 
 这套实现刻意保持了三项工程约束带来的局限：第一，当前存储和单飞合并器运行在单进程内存中，虽然数据结构已按分片与事务边界写死，跨多实例部署时仍需将分片写入与 Outbox 接到 PostgreSQL + Redis；第二，默认 `MockMLClassifier` 是为离线可复现性准备的语义模拟器，生产部署需在 `BYOKModerationAdapter` 中接入实际模型密钥或自托管推理网关；第三，搜索投影采用轻量双语分词与向量倒排映射，规模化外部全文检索仍建议同步接入专用搜索引擎。
 

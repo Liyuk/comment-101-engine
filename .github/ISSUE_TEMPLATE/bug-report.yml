@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a defect in the state machine, 5-projection outbox, single-flight runtime, metrics guardrails, CLI, or interactive workbench.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Subsystem
+      options:
+        - Domain Store & Relations (src/domain/)
+        - Moderation State Machine (src/governance/state-machine.ts)
+        - Dual-Zone Risk & Anti-Manipulation (src/governance/risk.ts)
+        - Hot-Thread Single-Flight & Shards (src/runtime/)
+        - 5-Projection Retraction Outbox (src/pipeline/)
+        - Metrics & CES-Trap Guardrails (src/metrics/)
+        - CLI / Package Exports (bin/, dist/)
+        - Interactive Workbench (docs/)
+    validations:
+      required: true
+  - type: input
+    id: version_node
+    attributes:
+      label: Package & Node.js Version
+      placeholder: "comment-101-engine v1.2.0 / Node v24.18.0"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Steps, TypeScript snippet, or CLI command (`npm run check` / `npx comment-101-engine`) to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Invariant
+      description: Describe the violated invariant (e.g., expectedVersion rejection, zero-leakage audit, bilingual key parity, or workbench error).
+    validations:
+      required: true

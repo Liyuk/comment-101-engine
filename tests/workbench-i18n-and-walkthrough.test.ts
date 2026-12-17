@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -48,8 +52,12 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     const zhPaths = collectKeyPaths(WORKBENCH_COPY.zh).sort();
     assert.deepEqual(enPaths, zhPaths);
 
+    assert.equal(WORKBENCH_COPY.en.topbar.versionBadge, 'v1.2.0');
+    assert.equal(WORKBENCH_COPY.zh.topbar.versionBadge, 'v1.2.0');
     assert.equal(WORKBENCH_COPY.en.positioning.notLinkText, 'd1-anon-comments');
     assert.equal(WORKBENCH_COPY.zh.positioning.notLinkText, 'd1-anon-comments');
+    assert.ok(WORKBENCH_COPY.en.snippet.copyBtn.length > 0);
+    assert.ok(WORKBENCH_COPY.zh.snippet.copiedBtn.length > 0);
 
     const guardrailIds = [
       'retracted_leakage',
@@ -96,4 +104,27 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     assert.equal(step3.outcome.metrics.fuzzResult?.staleResurrections, 0);
     assert.equal(step3.outcome.metrics.liveCallbackBlocked, true);
   });
+
+  it('exposes compiled dist/ exports and CLI bench/eval commands', async () => {
+    const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const distEntry = path.join(rootDir, 'dist', 'index.js');
+    assert.ok(existsSync(distEntry), 'dist/index.js must exist after build');
+
+    const distMod = await import(pathToFileURL(distEntry).href);
+    assert.equal(typeof distMod.createSeededEngine, 'function');
+    assert.equal(typeof distMod.DualZoneLexiconEngine, 'function');
+
+    const cliPath = path.join(rootDir, 'bin', 'comment-101-engine.js');
+    const verOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' }).trim();
+    assert.equal(verOut, '1.2.0');
+
+    const evalOut = execFileSync(
+      process.execPath,
+      [cliPath, 'eval', '--surface', 'comment_zone', '--text', '加我微信 wx_refund99'],
+      { encoding: 'utf8' },
+    );
+    const parsedEval = JSON.parse(evalOut);
+    assert.equal(parsedEval.recommendedLifecycle, 'author_only_shadow');
+  });
 });
+

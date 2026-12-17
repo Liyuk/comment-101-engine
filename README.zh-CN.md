@@ -2,7 +2,7 @@
 
 [English README](./README.md) · [在线交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
 
-**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎（`v1.1.0`）：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
+**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎（`v1.2.0`）：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
 
 > ### 定位说明 · 它是什么 / 不是什么 / 生产适配边界
 > - **这是什么**：面向**中大型 UGC 评论平台**（商家点评、POI 地点、商品 Feed、问答社区）的可运行参考架构与故障模拟器，完整实现[**《评论101》五篇专栏**](https://liyuk.com/writing/2026/10/comment-101/)中的产品、治理与工程契约。
@@ -11,7 +11,7 @@
 
 现有轻量化开源评论组件（`Remark42`、`Artalk`、`Isso`、`Coral`）普遍将审核状态压缩为布尔标记或单一词表（其中 Coral 的毒性检测强绑定将于 **2026 年 12 月 31 日下线** 的 Jigsaw Perspective API）；而重型风控平台（`ROOST Osprey/Coop`）则需要 6 套以上基础设施组件且完全缺少评论线程、POI/SKU 锚点与游标分页原语——两者均未实现在评论编辑、删除或申诉改判后从搜索、通知预览与 AI 摘要 / GEO 引用中自动撤回旧信息的事件链路。
 
-`comment-101-engine` 内置完整的中英双语交互工作台（`中文 / EN` 一键切换与 `?lang=zh|en`）及 **3 步交互导览剧本**（双区词库隔离、5 路下游撤回传播、500× 热点冲击与旧回调竞态）。
+`comment-101-engine` 内置全新 **Systems Engineering Blueprint（系统工程蓝图）** 风格的中英双语交互工作台（`中文 / EN` 一键切换与 `?lang=zh|en`）、**3 步交互导览剧本**、可复制的 TypeScript / CLI 快速接入面板，以及清晰的等宽状态徽章。
 
 ![评论治理与双区词表中文工作台截图](./docs/screenshots/hero-zh.webp)
 
@@ -39,16 +39,16 @@
 
 ## 实测对抗压测基线（`Seed = 20261214`）
 
-运行 `npm run bench` 在 Node 24 下确定性复现：
+运行 `npm run bench`（或 `npx comment-101-engine bench`）在 Node 24 下确定性复现：
 
 - **500× 热点并发读防击穿**：`500` 并发读请求归并为 **`1` 次后端查询**（`99.8%` 合并率，`p95 = 4.92 ms`）。
 - **8 分片计数与游标翻页**：`120` 次互动写入（含 `20` 次幂等重试去重），计数漂移 **`0`**，翻页重复 **`0`**、漏条 **`0`**。
-- **延迟回调与编辑/删除竞态**：`25` 条并发变更评论上发射 `50` 次延迟 `v1` 回调，**`50/50` 被 `expectedVersion` 拦截**，旧状态复活 **`0`**。
+- **延迟回调与编辑/删除竞态**：`25` 条并发变更评论上发射 `50` 次延迟 `v1` 回调，**`50/50` 被 `expectedVersion` 拒绝**，旧状态复活 **`0`**。
 - **双区词表与反操纵**：内容区误杀 **`0/3 (0.0%)`**，评论区引流拦截 **`100%`**，真实差评保留率 **`100% (3/3)`**，成功隔离 `6` 账号刷赞环（剥离 `18` 条操纵投票）。
 - **五投影撤回 SLA 与零泄漏**：`30` 次撤回操作（`435` 次投影投递），**`p95 = 0.015 ms`**，阻断 `50` 次乱序旧版本重放，**搜索命中 `0`、AI 摘要旧引用 `false`、通知预览已脱敏，跨端泄漏 `0`**。
 - **CES 陷阱对比**：打卡刷赞实验下天真 `CES` 虚高 **`+281.5%`**，但非补偿护栏直接将其拦截在 **`Stage 1/4`**，无法冒充健康的阶段 4 证据系统。
 
-![五投影撤回传播链路截图](./docs/screenshots/retraction-cascade.webp)
+![五投影撤回传播瀑布视图](./docs/screenshots/retraction-cascade.webp)
 
 ![热点并发与反操纵监控截图](./docs/screenshots/viral-chaos-bench.webp)
 
@@ -56,15 +56,41 @@
 
 ## 快速开始（Node >= 24）
 
+### 作为可嵌入 TypeScript 内核或 CLI 使用
+
+```ts
+import { createSeededEngine, DualZoneLexiconEngine } from 'comment-101-engine';
+
+const engine = await createSeededEngine();
+const verdict = engine.lexicon.evaluate({
+  body: '加我微信 wx_refund99',
+  surface: 'comment_zone',
+});
+```
+
+```bash
+npx --yes comment-101-engine bench
+npx --yes comment-101-engine eval --surface comment_zone --text "加我微信 wx_refund99"
+```
+
+### 本地仓库开发
+
 ```bash
 git clone https://github.com/Liyuk/comment-101-engine.git
 cd comment-101-engine
 npm ci
-npm run typecheck   # 严格 tsc --noEmit 检查
-npm test            # 17/17 单元与集成测试
-npm run bench       # 运行 Seed=20261214 对抗压测套件
+npm run check       # 严格类型检查 + 编译 dist/ + 18/18 单元/集成测试 + Seed=20261214 压测
 npm run build:demo  # 重新生成 docs/lib/ 与 docs/data/seed-snapshot.json
+npm pack --dry-run  # 校验 npm 发布包清单（自动排除 docs/screenshots/ 与 tests/）
 ```
+
+---
+
+## 贡献与安全治理
+
+- [贡献指南（CONTRIBUTING）](./CONTRIBUTING.md)
+- [安全披露策略（SECURITY）](./SECURITY.md)
+- [双区词表误杀/绕过反馈](https://github.com/Liyuk/comment-101-engine/issues/new?template=lexicon-false-positive.yml) · [缺陷报告](https://github.com/Liyuk/comment-101-engine/issues/new?template=bug-report.yml)
 
 ---
 

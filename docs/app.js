@@ -16,6 +16,7 @@ const STATE = {
   engine: null,
   snapshot: null,
   locale: 'en',
+  snippetMode: 'import',
   selectedCommentId: 'c_poi_wait_20',
   activeTab: 'governance',
   activeTourStep: null,
@@ -30,11 +31,15 @@ const STATE = {
   customCounter: 1,
 };
 
+const SNIPPETS = {
+  import: `import { createSeededEngine, DualZoneLexiconEngine } from 'comment-101-engine';\nconst engine = await createSeededEngine();\nconst verdict = engine.lexicon.evaluate({ body: '加我微信 wx_refund99', surface: 'comment_zone' });`,
+  cli: `npx --yes comment-101-engine bench\nnpx --yes comment-101-engine eval --surface comment_zone --text "加我微信 wx_refund99"`,
+};
+
 const els = {
   langEnBtn: document.getElementById('lang-en-btn'),
   langZhBtn: document.getElementById('lang-zh-btn'),
   badgeVersion: document.getElementById('badge-version'),
-  badgeSeed: document.getElementById('badge-seed'),
   topbarSubtitle: document.getElementById('topbar-subtitle'),
   resetBtn: document.getElementById('reset-engine-btn'),
   topLinkRepo: document.getElementById('top-link-repo'),
@@ -49,6 +54,13 @@ const els = {
   posNotPrefix: document.getElementById('pos-not-prefix'),
   posNotLink: document.getElementById('pos-not-link'),
   posNotSuffix: document.getElementById('pos-not-suffix'),
+
+  snippetTitle: document.getElementById('snippet-title'),
+  snippetHint: document.getElementById('snippet-hint'),
+  snippetTabImport: document.getElementById('snippet-tab-import'),
+  snippetTabCli: document.getElementById('snippet-tab-cli'),
+  snippetCodeText: document.getElementById('snippet-code-text'),
+  snippetCopyBtn: document.getElementById('snippet-copy-btn'),
 
   tourHeaderTitle: document.getElementById('tour-header-title'),
   tourHeaderSub: document.getElementById('tour-header-sub'),
@@ -209,11 +221,49 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
-function lifecycleBadgeClass(lifecycle) {
-  if (lifecycle === 'public' || lifecycle === 'reinstated') return 'badge-accent';
-  if (lifecycle === 'folded' || lifecycle === 'author_only_shadow' || lifecycle === 'pending_manual') return 'badge-amber';
-  if (lifecycle === 'removed_by_policy' || lifecycle === 'deleted_by_user' || lifecycle === 'upheld') return 'badge-red';
-  return 'badge-blue';
+function lifecycleBadgeClass(state) {
+  if (state === 'public' || state === 'reinstated' || state === 'public_visible') return 'state-public';
+  if (
+    state === 'author_only_shadow' ||
+    state === 'folded' ||
+    state === 'folded_low_weight' ||
+    state === 'merchant_disputed_visible'
+  ) {
+    return 'state-shadow';
+  }
+  if (
+    state === 'pending_manual' ||
+    state === 'pending_hidden' ||
+    state === 'pre_screened' ||
+    state === 'submitted' ||
+    state === 'appealed' ||
+    state === 'held'
+  ) {
+    return 'state-held';
+  }
+  if (state === 'deleted_by_user' || state === 'retracted_invisible' || state === 'retracted') {
+    return 'state-retracted';
+  }
+  if (state === 'removed_by_policy' || state === 'upheld' || state === 'rejected') {
+    return 'state-rejected';
+  }
+  return 'badge-indigo';
+}
+
+function renderSnippetBar() {
+  const copy = t();
+  els.snippetTitle.textContent = copy.snippet.title;
+  els.snippetHint.textContent = copy.snippet.hint;
+  els.snippetTabImport.textContent = copy.snippet.tabImport;
+  els.snippetTabCli.textContent = copy.snippet.tabCli;
+  els.snippetTabImport.classList.toggle('active', STATE.snippetMode === 'import');
+  els.snippetTabImport.setAttribute('aria-selected', String(STATE.snippetMode === 'import'));
+  els.snippetTabCli.classList.toggle('active', STATE.snippetMode === 'cli');
+  els.snippetTabCli.setAttribute('aria-selected', String(STATE.snippetMode === 'cli'));
+  els.snippetCodeText.textContent = SNIPPETS[STATE.snippetMode];
+  if (!els.snippetCopyBtn.classList.contains('copied')) {
+    els.snippetCopyBtn.textContent = copy.snippet.copyBtn;
+  }
 }
 
 function applyStaticTranslations() {
@@ -225,7 +275,6 @@ function applyStaticTranslations() {
   els.langZhBtn.classList.toggle('active', STATE.locale === 'zh');
 
   els.badgeVersion.textContent = copy.topbar.versionBadge;
-  els.badgeSeed.textContent = copy.topbar.seedBadge;
   els.topbarSubtitle.textContent = copy.topbar.subtitle;
   els.resetBtn.textContent = copy.topbar.resetBtn;
   els.topLinkRepo.textContent = copy.topbar.githubRepo;
@@ -240,6 +289,8 @@ function applyStaticTranslations() {
   els.posNotPrefix.textContent = copy.positioning.notBodyPrefix;
   els.posNotLink.innerHTML = `<strong>${esc(copy.positioning.notLinkText)}</strong>`;
   els.posNotSuffix.textContent = copy.positioning.notBodySuffix;
+
+  renderSnippetBar();
 
   els.tourHeaderTitle.textContent = copy.walkthrough.headerTitle;
   els.tourHeaderSub.textContent = copy.walkthrough.headerSub;
@@ -627,9 +678,9 @@ function renderCommentCard(comment, modCase, _relation, counters, replies, sortS
       </div>
       <div class="chip-row">
         <span class="badge ${lifecycleBadgeClass(modCase.lifecycle)}">lifecycle: ${esc(modCase.lifecycle)}</span>
-        <span class="badge">visibility: ${esc(modCase.visibility)}</span>
-        <span class="badge ${modCase.riskTier === 'high' || modCase.riskTier === 'critical' ? 'badge-red' : ''}">risk: ${esc(modCase.riskTier)}</span>
-        ${modCase.appealStatus !== 'none' ? `<span class="badge badge-purple">appeal: ${esc(modCase.appealStatus)}</span>` : ''}
+        <span class="badge ${lifecycleBadgeClass(modCase.visibility)}">visibility: ${esc(modCase.visibility)}</span>
+        <span class="badge ${modCase.riskTier === 'high' || modCase.riskTier === 'critical' ? 'state-rejected' : ''}">risk: ${esc(modCase.riskTier)}</span>
+        ${modCase.appealStatus !== 'none' ? `<span class="badge badge-indigo">appeal: ${esc(modCase.appealStatus)}</span>` : ''}
         ${extChips.join('')}
       </div>
       <p class="comment-body">${esc(comment.body)}</p>
@@ -669,8 +720,8 @@ function renderCaseInspector() {
   els.inspectorCommentId.textContent = `${comment.id} @ v${comment.version} (${comment.revisions.length} ${copy.gov.revUnit})`;
   els.caseInspectorSummary.innerHTML = `
     <span class="badge ${lifecycleBadgeClass(modCase.lifecycle)}">${esc(modCase.lifecycle)}</span>
-    <span class="badge">${esc(modCase.visibility)}</span>
-    <span class="badge badge-blue">scope: ${esc(modCase.policyScope)}</span>
+    <span class="badge ${lifecycleBadgeClass(modCase.visibility)}">${esc(modCase.visibility)}</span>
+    <span class="badge badge-cyan">scope: ${esc(modCase.policyScope)}</span>
     <span class="badge">authorship: ${esc(comment.provenance.authorshipMode)}</span>
     <span class="badge">training: ${esc(comment.provenance.trainingEligibility)}</span>
   `;
@@ -684,8 +735,8 @@ function renderCaseInspector() {
     .map(
       (e) => `
       <div class="log-row ${e.accepted ? '' : 'rejected'}">
-        <strong>${esc(e.accepted ? copy.gov.logAccepted : copy.gov.logBlocked)}</strong>
-        [v${e.objectVersion}] ${esc(e.fromLifecycle ?? 'null')} &rarr; ${esc(e.toLifecycle)}
+        <span class="badge ${e.accepted ? 'state-public' : 'state-rejected'}">${esc(e.accepted ? copy.gov.logAccepted : copy.gov.logBlocked)}</span>
+        [v${e.objectVersion}] ${esc(e.fromLifecycle ?? 'null')} <span class="transition-arrow">&rarr;</span> ${esc(e.toLifecycle)}
         (${esc(e.toVisibility)}) &middot; actor=${esc(e.actorId)} &middot; reason=${esc(e.reasonCode)}
         ${e.rejectionReason ? `<br/><em>${esc(e.rejectionReason)}</em>` : ''}
       </div>`,
@@ -803,7 +854,7 @@ function renderOutboxTab() {
         <td class="mono">#${evt.seq}</td>
         <td class="mono">${esc(evt.eventId)}</td>
         <td class="mono">${esc(evt.commentId)}@v${evt.objectVersion}</td>
-        <td><span class="badge ${evt.retractionScope === 'full_retract' ? 'badge-red' : evt.retractionScope === 'recompute_update' ? 'badge-amber' : 'badge-blue'}">${esc(evt.eventType)}</span></td>
+        <td><span class="badge ${evt.retractionScope === 'full_retract' ? 'state-retracted' : evt.retractionScope === 'recompute_update' ? 'state-shadow' : 'badge-cyan'}">${esc(evt.eventType)}</span></td>
         <td class="mono">${esc(evt.retractionScope)}</td>
         <td class="muted">${esc(evt.payload.reasonCode ?? evt.payload.body?.slice(0, 48) ?? evt.payload.reactionType ?? '—')}</td>
       </tr>`,
@@ -820,7 +871,7 @@ function renderChaosTab() {
   const engine = STATE.engine;
 
   els.chaosCircuitBadge.textContent = copy.chaos.circuitLabel(engine.circuitBreaker.state);
-  els.chaosCircuitBadge.className = `badge ${engine.circuitBreaker.state === 'open' ? 'badge-red' : 'badge-accent'}`;
+  els.chaosCircuitBadge.className = `badge ${engine.circuitBreaker.state === 'open' ? 'state-rejected' : 'state-public'}`;
   els.chaosBurstHeadline.textContent = copy.chaos.burstHeadline(
     burst.totalConcurrentReads,
     burst.backendQueriesExecuted,
@@ -838,8 +889,8 @@ function renderChaosTab() {
   const chartH = h - padT - padB;
   const barW = chartW / shards.length;
 
-  let svg = `<rect x="24" y="6" width="558" height="40" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>`;
-  svg += `<text x="36" y="30" font-size="11" font-weight="700" fill="#1d4ed8">${esc(copy.chaos.svgBanner(burst.totalConcurrentReads, burst.backendQueriesExecuted, burst.coalesceCollapsePct))}</text>`;
+  let svg = `<rect x="24" y="6" width="558" height="40" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>`;
+  svg += `<text x="36" y="30" font-size="11" font-weight="700" fill="#4338ca">${esc(copy.chaos.svgBanner(burst.totalConcurrentReads, burst.backendQueriesExecuted, burst.coalesceCollapsePct))}</text>`;
   svg += `<text x="570" y="30" text-anchor="end" font-size="10.5" font-family="monospace" fill="#334155">${esc(copy.chaos.svgLatency(burst.readLatencyP95Ms))}</text>`;
   svg += `<line x1="${padL}" y1="${h - padB}" x2="${w - 16}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1"/>`;
   svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#cbd5e1" stroke-width="1"/>`;
@@ -848,9 +899,9 @@ function renderChaosTab() {
     const x = padL + idx * barW + 10;
     const y = h - padB - bh;
     const bw = Math.max(18, barW - 20);
-    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#0f766e" opacity="0.9"/>`;
+    svg += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#0284C7" opacity="0.92"/>`;
     svg += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${val}</text>`;
-    svg += `<text x="${x + bw / 2}" y="${h - 11}" text-anchor="middle" font-size="11" font-family="monospace" fill="#64748b">S${idx}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${h - 11}" text-anchor="middle" font-size="11" font-family="monospace" fill="#5b6b82">S${idx}</text>`;
   });
   els.chartChaosShards.innerHTML = svg;
 
@@ -965,7 +1016,7 @@ function renderMetricsTab() {
   els.metricsGuardrailOverall.textContent = activeReport.allGuardrailsHealthy
     ? copy.metrics.allHealthy
     : copy.metrics.violationBlocks;
-  els.metricsGuardrailOverall.className = `badge ${activeReport.allGuardrailsHealthy ? 'badge-accent' : 'badge-red'}`;
+  els.metricsGuardrailOverall.className = `badge ${activeReport.allGuardrailsHealthy ? 'state-public' : 'state-rejected'}`;
 
   const maxCes = Math.max(healthy.naiveCes.score, activeReport.naiveCes.score, 100);
   const cesBarA = Math.round((healthy.naiveCes.score / maxCes) * 125);
@@ -978,13 +1029,13 @@ function renderMetricsTab() {
     <line x1="40" y1="172" x2="555" y2="172" stroke="#cbd5e1" stroke-width="1"/>
     <rect x="85" y="${172 - cesBarA}" width="58" height="${cesBarA}" rx="5" fill="#64748b"/>
     <text x="114" y="${166 - cesBarA}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">CES ${healthy.naiveCes.score}</text>
-    <rect x="160" y="${172 - cesBarB}" width="58" height="${cesBarB}" rx="5" fill="${activeReport.allGuardrailsHealthy ? '#0f766e' : '#b91c1c'}"/>
+    <rect x="160" y="${172 - cesBarB}" width="58" height="${cesBarB}" rx="5" fill="${activeReport.allGuardrailsHealthy ? '#0284C7' : '#b91c1c'}"/>
     <text x="189" y="${166 - cesBarB}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">CES ${activeReport.naiveCes.score}</text>
     <text x="151" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${esc(copy.metrics.svgNaiveCes)}</text>
 
-    <rect x="345" y="${172 - resBarA}" width="58" height="${resBarA}" rx="5" fill="#1d4ed8"/>
+    <rect x="345" y="${172 - resBarA}" width="58" height="${resBarA}" rx="5" fill="#4F46E5"/>
     <text x="374" y="${166 - resBarA}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${healthy.northStar.confirmedResolvedDiscussions} ${esc(copy.metrics.svgResolvedUnit)}</text>
-    <rect x="420" y="${172 - resBarB}" width="58" height="${resBarB}" rx="5" fill="#0f766e"/>
+    <rect x="420" y="${172 - resBarB}" width="58" height="${resBarB}" rx="5" fill="#0284C7"/>
     <text x="449" y="${166 - resBarB}" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">${activeReport.northStar.confirmedResolvedDiscussions} ${esc(copy.metrics.svgResolvedUnit)}</text>
     <text x="411" y="192" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">${esc(copy.metrics.svgNorthStar)}</text>
   `;
@@ -994,12 +1045,12 @@ function renderMetricsTab() {
       const stName = localizeStageName(st.stage, st.name, STATE.locale);
       const blockers = st.blockingReasons.map((b) => localizeBlocker(b, STATE.locale));
       return `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 9px; border:1px solid var(--border); border-radius:7px; background:${st.passed ? 'var(--accent-bg)' : 'var(--red-bg)'};">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 9px; border:1px solid ${st.passed ? 'var(--public-border)' : 'var(--red-border)'}; border-radius:7px; background:${st.passed ? 'var(--public-bg)' : 'var(--red-bg)'};">
         <div>
           <strong style="font-size:12px;">${esc(stName)}</strong>
           ${blockers.length > 0 ? `<div class="muted" style="color:var(--red); font-size:11px;">${esc(copy.metrics.blockedPrefix)} ${esc(blockers.join('; '))}</div>` : ''}
         </div>
-        <span class="badge ${st.passed ? 'badge-accent' : 'badge-red'}">${st.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.blockedBadge)}</span>
+        <span class="badge ${st.passed ? 'state-public' : 'state-rejected'}">${st.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.blockedBadge)}</span>
       </div>`;
     })
     .join('');
@@ -1024,7 +1075,7 @@ function renderMetricsTab() {
           <td><strong>${esc(loc.label)}</strong></td>
           <td class="mono">${esc(fmtVal)}</td>
           <td class="mono">${esc(fmtThr)}</td>
-          <td><span class="badge ${g.passed ? 'badge-accent' : 'badge-red'}">${g.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.failBadge)}</span></td>
+          <td><span class="badge ${g.passed ? 'state-public' : 'state-rejected'}">${g.passed ? esc(copy.metrics.passBadge) : esc(copy.metrics.failBadge)}</span></td>
           <td class="muted">${esc(loc.explanation)}</td>
         </tr>`;
     })
@@ -1083,6 +1134,31 @@ async function triggerTourStep(stepId) {
 function attachListeners() {
   els.langEnBtn.addEventListener('click', () => setLocale('en'));
   els.langZhBtn.addEventListener('click', () => setLocale('zh'));
+
+  els.snippetTabImport.addEventListener('click', () => {
+    STATE.snippetMode = 'import';
+    els.snippetCopyBtn.classList.remove('copied');
+    renderSnippetBar();
+  });
+  els.snippetTabCli.addEventListener('click', () => {
+    STATE.snippetMode = 'cli';
+    els.snippetCopyBtn.classList.remove('copied');
+    renderSnippetBar();
+  });
+  let copyTimer = null;
+  els.snippetCopyBtn.addEventListener('click', () => {
+    const text = SNIPPETS[STATE.snippetMode];
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard.writeText(text).catch(() => {});
+    }
+    els.snippetCopyBtn.classList.add('copied');
+    els.snippetCopyBtn.textContent = t().snippet.copiedBtn;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      els.snippetCopyBtn.classList.remove('copied');
+      els.snippetCopyBtn.textContent = t().snippet.copyBtn;
+    }, 1800);
+  });
 
   for (const card of els.tourCards) {
     card.addEventListener('click', (e) => {

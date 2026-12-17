@@ -1,21 +1,38 @@
 {
   "name": "comment-101-engine",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Production comment governance, non-boolean versioned state machine, dual-zone lexicon safety, hot-thread single-flight shield, and 5-projection retraction outbox implementing the Comment Systems 101 architecture.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
   },
+  "files": [
+    "bin/",
+    "dist/",
+    "src/",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "comment-101-engine": "./bin/comment-101-engine.js"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
     "test": "node --test tests/*.test.ts",
     "bench": "node src/bench/run.ts",
     "build:demo": "tsc -p tsconfig.demo.json && node scripts/build-demo.ts",
-    "check": "npm run typecheck && npm test && npm run bench"
+    "check": "npm run typecheck && npm run build && npm test && npm run bench",
+    "prepack": "npm run build"
   },
   "keywords": [
     "comments",

@@ -25,11 +25,17 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Build package (dist/*.js + *.d.ts)
+        run: npm run build
+
       - name: Run unit and integration tests
         run: npm test
 
       - name: Run deterministic adversarial benchmark
         run: npm run bench
+
+      - name: Verify npm pack contents
+        run: npm pack --dry-run
 
       - name: Build and verify demo bundle
         run: |

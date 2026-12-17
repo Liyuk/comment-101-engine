@@ -10,18 +10,17 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%23fff'%3EC%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='none' stroke='%230284C7' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%2338BDF8'%3EC%3C/text%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="shell">
-      <header class="topbar">
-        <div>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
           <div class="brand-row">
             <h1>comment-101-engine</h1>
-            <span class="badge badge-accent" id="badge-version">v1.1.0</span>
-            <span class="badge badge-blue" id="badge-seed">Seed 20261214 · Perspective-Free (Dec 31, 2026 Sunset Ready)</span>
+            <span class="badge badge-cyan" id="badge-version">v1.2.0</span>
           </div>
           <p class="subtitle" id="topbar-subtitle">
             Non-boolean versioned moderation state machine, Content-Zone vs Comment-Zone risk lexicons, hot-thread single-flight shield, and 5-projection retraction outbox.
@@ -32,32 +31,55 @@
             <button class="lang-btn active" id="lang-en-btn" type="button" data-lang="en">EN</button>
             <button class="lang-btn" id="lang-zh-btn" type="button" data-lang="zh">中文</button>
           </div>
-          <button class="btn-secondary" id="reset-engine-btn" type="button">Reset Seed</button>
+          <button class="btn-topbar" id="reset-engine-btn" type="button">Reset Seed</button>
           <a class="top-link" id="top-link-repo" href="https://github.com/Liyuk/comment-101-engine" target="_blank" rel="noreferrer">GitHub Repo</a>
           <a class="top-link" id="top-link-landscape" href="./COMPETITIVE_LANDSCAPE.md">Landscape</a>
           <a class="top-link" id="top-link-story" href="./PROJECT_STORY.md">Project Story</a>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <!-- Positioning & Production-Boundary Banner -->
-      <section class="positioning-banner" id="positioning-banner" aria-label="Positioning and production boundary">
-        <div class="pos-col">
-          <div class="pos-title"><span class="pos-dot pos-dot-teal"></span><span id="pos-what-title">What This Is</span></div>
-          <p class="pos-body" id="pos-what-body">
-            An executable reference architecture and failure-mode simulator for mid/large UGC comment platforms (merchant reviews, POIs, commerce feeds, Q&amp;A communities), implementing the 5-chapter Comment Systems 101 series.
-          </p>
+    <main class="shell">
+      <!-- Positioning, Production Boundary & Adoptable Snippet -->
+      <section class="positioning-banner" id="positioning-banner" aria-label="Positioning and adoptable quickstart">
+        <div class="pos-grid">
+          <div class="pos-col">
+            <div class="pos-title"><span class="pos-dot pos-dot-cyan"></span><span id="pos-what-title">What This Is</span></div>
+            <p class="pos-body" id="pos-what-body">
+              An executable reference architecture and failure-mode simulator for mid/large UGC comment platforms (merchant reviews, POIs, commerce feeds, Q&amp;A communities), implementing the 5-chapter Comment Systems 101 series.
+            </p>
+          </div>
+          <div class="pos-col">
+            <div class="pos-title"><span class="pos-dot pos-dot-indigo"></span><span id="pos-boundary-title">Production Adaptation Boundary</span></div>
+            <p class="pos-body" id="pos-boundary-body">
+              Its pure-TypeScript core modules (12-state optimistic-locked moderation machine, dual-zone lexicons, single-flight coalescing, 8-shard counters, monotonic outbox) reflect real production contracts you can lift into services; this repo runs on in-memory simulated storage without Kafka/Redis/SQL so you can chaos-test all 4 failure modes locally in milliseconds.
+            </p>
+          </div>
+          <div class="pos-col pos-col-warn">
+            <div class="pos-title"><span class="pos-dot pos-dot-amber"></span><span id="pos-not-title">What It Is NOT</span></div>
+            <p class="pos-body" id="pos-not-body">
+              <span id="pos-not-prefix">Not a drop-in personal blog widget or forum portal. Looking for an anonymous comment box for an Astro personal blog? Use </span><a href="https://github.com/Liyuk/d1-anon-comments" target="_blank" rel="noreferrer" id="pos-not-link"><strong>d1-anon-comments</strong></a><span id="pos-not-suffix"> instead.</span>
+            </p>
+          </div>
         </div>
-        <div class="pos-col">
-          <div class="pos-title"><span class="pos-dot pos-dot-blue"></span><span id="pos-boundary-title">Production Adaptation Boundary</span></div>
-          <p class="pos-body" id="pos-boundary-body">
-            Its pure-TypeScript core modules (12-state optimistic-locked moderation machine, dual-zone lexicons, single-flight coalescing, 8-shard counters, monotonic outbox) reflect real production contracts you can lift into services; this repo runs on in-memory simulated storage without Kafka/Redis/SQL so you can chaos-test all 4 failure modes locally in milliseconds.
-          </p>
-        </div>
-        <div class="pos-col pos-col-warn">
-          <div class="pos-title"><span class="pos-dot pos-dot-amber"></span><span id="pos-not-title">What It Is NOT</span></div>
-          <p class="pos-body" id="pos-not-body">
-            <span id="pos-not-prefix">Not a drop-in personal blog widget or forum portal. Looking for an anonymous comment box for an Astro personal blog? Use </span><a href="https://github.com/Liyuk/d1-anon-comments" target="_blank" rel="noreferrer" id="pos-not-link"><strong>d1-anon-comments</strong></a><span id="pos-not-suffix"> instead.</span>
-          </p>
+
+        <div class="snippet-bar" id="snippet-bar">
+          <div class="snippet-meta">
+            <div class="snippet-title-row">
+              <span class="snippet-title" id="snippet-title">Adoptable Engine &amp; CLI</span>
+              <span class="snippet-hint" id="snippet-hint">Zero runtime deps · Node &gt;= 24 · ESM + .d.ts</span>
+            </div>
+            <div class="snippet-tabs" role="tablist" aria-label="Adoptable snippet mode">
+              <button class="snippet-tab active" type="button" data-snippet="import" id="snippet-tab-import" role="tab" aria-selected="true">TS Import</button>
+              <button class="snippet-tab" type="button" data-snippet="cli" id="snippet-tab-cli" role="tab" aria-selected="false">npx Bench / Eval</button>
+            </div>
+          </div>
+          <div class="snippet-code-wrap">
+            <pre class="snippet-code"><code id="snippet-code-text">import { createSeededEngine, DualZoneLexiconEngine } from 'comment-101-engine';
+const engine = await createSeededEngine();
+const verdict = engine.lexicon.evaluate({ body: '加我微信 wx_refund99', surface: 'comment_zone' });</code></pre>
+            <button class="btn-snippet-copy" type="button" id="snippet-copy-btn">Copy</button>
+          </div>
         </div>
       </section>
 
@@ -72,8 +94,8 @@
         <div class="walkthrough-grid">
           <article class="tour-card" data-step="step1_dual_lexicon">
             <div class="tour-card-top">
-              <span class="badge badge-accent" id="tour-step1-badge">Step 1 · Dual-Zone Lexicon</span>
-              <span class="badge badge-blue tour-active-pill" id="tour-step1-active" hidden>Active Scenario</span>
+              <span class="badge badge-cyan" id="tour-step1-badge">Step 1 · Dual-Zone Lexicon</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step1-active" hidden>Active Scenario</span>
             </div>
             <h3 class="tour-card-title" id="tour-step1-title">Article Quote Allowed vs Comment Lure Shadowed</h3>
             <p class="tour-card-desc" id="tour-step1-desc">
@@ -84,8 +106,8 @@
 
           <article class="tour-card" data-step="step2_retraction_cascade">
             <div class="tour-card-top">
-              <span class="badge badge-blue" id="tour-step2-badge">Step 2 · 5-Projection Retraction</span>
-              <span class="badge badge-blue tour-active-pill" id="tour-step2-active" hidden>Active Scenario</span>
+              <span class="badge badge-indigo" id="tour-step2-badge">Step 2 · 5-Projection Retraction</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step2-active" hidden>Active Scenario</span>
             </div>
             <h3 class="tour-card-title" id="tour-step2-title">Edit / Delete Review → Zero Leaks Across 5 Consumers</h3>
             <p class="tour-card-desc" id="tour-step2-desc">
@@ -96,8 +118,8 @@
 
           <article class="tour-card" data-step="step3_viral_stale_race">
             <div class="tour-card-top">
-              <span class="badge badge-purple" id="tour-step3-badge">Step 3 · Viral Spike &amp; Stale Race</span>
-              <span class="badge badge-blue tour-active-pill" id="tour-step3-active" hidden>Active Scenario</span>
+              <span class="badge badge-cyan" id="tour-step3-badge">Step 3 · Viral Spike &amp; Stale Race</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step3-active" hidden>Active Scenario</span>
             </div>
             <h3 class="tour-card-title" id="tour-step3-title">500× Read Collapse &amp; Stale v1 Callback Rejection</h3>
             <p class="tour-card-desc" id="tour-step3-desc">
@@ -162,7 +184,7 @@
             <div class="card" id="gov-composer-card">
               <div class="card-title">
                 <span id="gov-composer-title">Dual-Zone Submission &amp; Lexicon Evaluator</span>
-                <span class="badge badge-purple" id="active-classifier-badge">MockML + DualLexicon</span>
+                <span class="badge badge-indigo" id="active-classifier-badge">MockML + DualLexicon</span>
               </div>
 
               <div class="preset-strip" aria-label="Quick scenario presets">
@@ -318,8 +340,8 @@
               <span class="mono" id="chaos-burst-headline">500 reads &rarr; 1 DB query</span>
             </div>
             <div class="chart-legend">
-              <span><span class="legend-dot" style="background:#0f766e;"></span><span id="chaos-legend-shards">Shard Reaction Writes (0..7)</span></span>
-              <span><span class="legend-dot" style="background:#1d4ed8;"></span><span id="chaos-legend-reads">Single-Flight Shielded Reads</span></span>
+              <span><span class="legend-dot" style="background:#0284C7;"></span><span id="chaos-legend-shards">Shard Reaction Writes (0..7)</span></span>
+              <span><span class="legend-dot" style="background:#4F46E5;"></span><span id="chaos-legend-reads">Single-Flight Shielded Reads</span></span>
             </div>
             <svg id="chart-chaos-shards" viewBox="0 0 600 240" width="100%" height="240" role="img" aria-label="8-shard reaction distribution and single-flight collapse chart"></svg>
           </div>
@@ -327,7 +349,7 @@
           <div class="card" id="chaos-telemetry-card" style="margin-bottom:0;">
             <div class="card-title">
               <span id="chaos-telemetry-title">Anti-Manipulation &amp; Degradation Telemetry</span>
-              <span class="badge badge-blue" id="chaos-telemetry-badge">Separated from Content Toxicity</span>
+              <span class="badge badge-indigo" id="chaos-telemetry-badge">Separated from Content Toxicity</span>
             </div>
             <div id="chaos-telemetry-grid" class="table-wrap"></div>
           </div>

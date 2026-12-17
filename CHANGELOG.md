@@ -2,6 +2,16 @@
 
 All notable changes to `comment-101-engine` are documented in this file.
 
+## [1.2.0] - 2026-12-17
+
+### Changed
+- **Visual Identity De-Homogenization — Systems Engineering Blueprint (`docs/styles.css`, `docs/index.html`, `docs/app.js`)**: Redesigned the workbench with a dark slate engineering topbar (`#0F172A`), cool blueprint grid workspace (`#F4F7FB`), crisp cyan (`#0284C7`) and indigo (`#4F46E5`) state-machine transition highlights, and crystal-clear monospaced state badges (`public` / `author_only_shadow` / `held` / `rejected` / `retracted`). Removed the `Seed 20261214` / `演示种子` pill and any `Zero external CDN` clutter from header chrome while preserving full `EN / 中文` bilingual parity and single-row top controls.
+- **Adoptable Engine & CLI Quickstart Panel (`docs/index.html`, `docs/app.js`, `src/workbench/i18n.ts`)**: Added a compact, copyable `TS Import` / `npx Bench / Eval` code strip inside the positioning card alongside the explicit `d1-anon-comments` contrast callout for personal Astro blog owners.
+
+### Added
+- **Clean TypeScript Build & CLI Packaging (`tsconfig.build.json`, `bin/comment-101-engine.js`, `package.json`)**: Added `npm run build` emitting `dist/*.js` and `dist/*.d.ts` declarations matching `"exports"`, a zero-dependency `comment-101-engine` CLI (`bench [--json]`, `eval --surface ... --text "..."`), and an explicit `"files"` list verified via `npm pack --dry-run` to exclude `docs/screenshots/` and `tests/`.
+- **Open-Source Governance & Issue Templates (`CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`)**: Added project-specific contribution invariants, security disclosure policy, and structured YAML issue forms (`lexicon-false-positive.yml`, `bug-report.yml`, `config.yml`).
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

@@ -20,7 +20,6 @@ export interface WorkbenchCopy {
   pageTitle: string;
   topbar: {
     versionBadge: string;
-    seedBadge: string;
     subtitle: string;
     resetBtn: string;
     githubRepo: string;
@@ -39,6 +38,14 @@ export interface WorkbenchCopy {
     notBodyPrefix: string;
     notLinkText: string;
     notBodySuffix: string;
+  };
+  snippet: {
+    title: string;
+    hint: string;
+    tabImport: string;
+    tabCli: string;
+    copyBtn: string;
+    copiedBtn: string;
   };
   walkthrough: {
     headerTitle: string;
@@ -253,8 +260,7 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     htmlLang: 'en',
     pageTitle: 'comment-101-engine — Governance, Dual-Lexicon & Retraction Outbox Workbench',
     topbar: {
-      versionBadge: 'v1.1.0',
-      seedBadge: 'Seed 20261214 · Perspective-Free (Dec 31, 2026 Sunset Ready)',
+      versionBadge: 'v1.2.0',
       subtitle:
         'Non-boolean versioned moderation state machine, Content-Zone vs Comment-Zone risk lexicons, hot-thread single-flight shield, and 5-projection retraction outbox.',
       resetBtn: 'Reset Seed',
@@ -277,6 +283,14 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
         'Not a drop-in personal blog widget or forum portal. Looking for an anonymous comment box for an Astro personal blog? Use ',
       notLinkText: 'd1-anon-comments',
       notBodySuffix: ' instead.',
+    },
+    snippet: {
+      title: 'Adoptable Engine & CLI',
+      hint: 'Zero runtime deps · Node >= 24 · ESM + .d.ts',
+      tabImport: 'TS Import',
+      tabCli: 'npx Bench / Eval',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied ✓',
     },
     walkthrough: {
       headerTitle: '3-Minute Guided Tour · 4 Production Pitfalls of Mid/Large Comment Systems',
@@ -520,11 +534,10 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
     htmlLang: 'zh-CN',
     pageTitle: 'comment-101-engine — 非布尔治理、双区词库与五路撤回交互工作台',
     topbar: {
-      versionBadge: 'v1.1.0',
-      seedBadge: 'Seed 20261214 · 去 Perspective API（2026-12-31 停服就绪）',
+      versionBadge: 'v1.2.0',
       subtitle:
         '非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿护盾与 5 路下游原子撤回 Outbox。',
-      resetBtn: '重置数据集',
+      resetBtn: '重置数据',
       githubRepo: 'GitHub 仓库',
       landscape: '竞品对比',
       projectStory: '项目故事',
@@ -544,6 +557,14 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
         '不是开箱即用的个人博客评论挂件或重型论坛。如果你只需要给 Astro 个人博客挂一个匿名评论框，请直接使用 ',
       notLinkText: 'd1-anon-comments',
       notBodySuffix: '。',
+    },
+    snippet: {
+      title: '可嵌入内核与 CLI',
+      hint: '零运行时依赖 · Node >= 24 · ESM + .d.ts',
+      tabImport: 'TS 导入',
+      tabCli: 'npx 压测 / 判别',
+      copyBtn: '复制',
+      copiedBtn: '已复制 ✓',
     },
     walkthrough: {
       headerTitle: '导览剧本 · 3 分钟看懂中大型评论系统的 4 个生产坑',
