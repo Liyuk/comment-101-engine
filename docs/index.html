@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>comment-101-engine — Governance, Dual-Lexicon &amp; Retraction Outbox Workbench</title>
+    <title>comment-101-engine — 4 Production Comment Outages Lab &amp; TypeScript Kernel</title>
     <meta
       name="description"
-      content="Interactive architecture workbench implementing Comment Systems 101: non-boolean versioned moderation state machine, Content vs Comment dual lexicons, 500x single-flight hot-thread shielding, and 5-projection retraction outbox."
+      content="4 Production Comment Outages Lab & pure-TypeScript kernel: Watch Naive Break vs Run Fixed Engine across boolean regex chaos, 5-surface deletion ghosting, viral thread lockups, and brigading sort gaming."
     />
     <link
       rel="icon"
@@ -20,10 +20,10 @@
         <div class="topbar-brand">
           <div class="brand-row">
             <h1>comment-101-engine</h1>
-            <span class="badge badge-cyan" id="badge-version">v1.2.0</span>
+            <span class="badge badge-cyan" id="badge-version">v1.3.0</span>
           </div>
           <p class="subtitle" id="topbar-subtitle">
-            Non-boolean versioned moderation state machine, Content-Zone vs Comment-Zone risk lexicons, hot-thread single-flight shield, and 5-projection retraction outbox.
+            4 Production Comment Outages Lab &amp; pure-TypeScript kernel — non-boolean moderation, 5-surface outbox retraction, single-flight hot threads, and anti-brigading Wilson ranking.
           </p>
         </div>
         <nav class="top-links" aria-label="Repository links and controls">
@@ -40,26 +40,34 @@
     </header>
 
     <main class="shell">
-      <!-- Positioning, Production Boundary & Adoptable Snippet -->
-      <section class="positioning-banner" id="positioning-banner" aria-label="Positioning and adoptable quickstart">
+      <!-- 5-Second Reader Answer Strip: Trap / Value / Companion Pick -->
+      <section class="positioning-banner" id="positioning-banner" aria-label="5-second reader overview and quickstart">
+        <div class="pos-eyebrow" id="pos-eyebrow">5-Second Answer · Why This Exists</div>
         <div class="pos-grid">
-          <div class="pos-col">
-            <div class="pos-title"><span class="pos-dot pos-dot-cyan"></span><span id="pos-what-title">What This Is</span></div>
+          <div class="pos-col pos-col-trap">
+            <div class="pos-title"><span class="pos-dot pos-dot-red"></span><span id="pos-what-title">The Trap</span></div>
             <p class="pos-body" id="pos-what-body">
-              An executable reference architecture and failure-mode simulator for mid/large UGC comment platforms (merchant reviews, POIs, commerce feeds, Q&amp;A communities), implementing the 5-chapter Comment Systems 101 series.
+              Boolean <code>is_deleted</code> + single keyword blacklist + <code>SELECT COUNT(*)</code> works on Day 1 — until real traffic hits.
             </p>
           </div>
           <div class="pos-col">
-            <div class="pos-title"><span class="pos-dot pos-dot-indigo"></span><span id="pos-boundary-title">Production Adaptation Boundary</span></div>
+            <div class="pos-title"><span class="pos-dot pos-dot-cyan"></span><span id="pos-boundary-title">What This Teaches</span></div>
             <p class="pos-body" id="pos-boundary-body">
-              Its pure-TypeScript core modules (12-state optimistic-locked moderation machine, dual-zone lexicons, single-flight coalescing, 8-shard counters, monotonic outbox) reflect real production contracts you can lift into services; this repo runs on in-memory simulated storage without Kafka/Redis/SQL so you can chaos-test all 4 failure modes locally in milliseconds.
+              Interactive simulation &amp; reference TypeScript kernel for the 4 production incidents that break comment systems at scale.
             </p>
           </div>
-          <div class="pos-col pos-col-warn">
-            <div class="pos-title"><span class="pos-dot pos-dot-amber"></span><span id="pos-not-title">What It Is NOT</span></div>
-            <p class="pos-body" id="pos-not-body">
-              <span id="pos-not-prefix">Not a drop-in personal blog widget or forum portal. Looking for an anonymous comment box for an Astro personal blog? Use </span><a href="https://github.com/Liyuk/d1-anon-comments" target="_blank" rel="noreferrer" id="pos-not-link"><strong>d1-anon-comments</strong></a><span id="pos-not-suffix"> instead.</span>
-            </p>
+          <div class="pos-col pos-col-pick">
+            <div class="pos-title"><span class="pos-dot pos-dot-indigo"></span><span id="pos-not-title">Companion Pick</span></div>
+            <div class="pick-compare">
+              <div class="pick-row">
+                <a href="https://github.com/Liyuk/d1-anon-comments" target="_blank" rel="noreferrer" id="pos-not-link"><strong>d1-anon-comments</strong></a>
+                <span class="pick-desc" id="pos-companion-label">Need a working minimal comment box for your Astro blog in 10 minutes?</span>
+              </div>
+              <div class="pick-row pick-row-engine">
+                <strong>comment-101-engine</strong>
+                <span class="pick-desc" id="pos-engine-label">Learning or engineering high-concurrency moderation, cascade deletion &amp; hot-thread architecture → stay here.</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -83,59 +91,124 @@ const verdict = engine.lexicon.evaluate({ body: '加我微信 wx_refund99', surf
         </div>
       </section>
 
-      <!-- Guided 3-Step Interactive Walkthrough -->
-      <section class="walkthrough-section" id="walkthrough-section" aria-label="Guided 3-step interactive walkthrough">
+      <!-- 4 Production Comment Outages Lab -->
+      <section class="walkthrough-section" id="walkthrough-section" aria-label="4 Production Comment Outages Lab">
         <div class="walkthrough-header">
           <div>
-            <h2 class="walkthrough-title" id="tour-header-title">3-Minute Guided Tour · 4 Production Pitfalls of Mid/Large Comment Systems</h2>
-            <p class="walkthrough-sub" id="tour-header-sub">Click any scenario card to execute it live in the browser engine and inspect the resulting state.</p>
+            <h2 class="walkthrough-title" id="tour-header-title">4 Production Comment Outages Lab — 💥 Watch Naive Break vs 🛡️ Run Fixed Engine</h2>
+            <p class="walkthrough-sub" id="tour-header-sub">Select any real-world outage below and toggle Naive Break vs Fixed Engine to compare live metrics, trace logs, and reusable TypeScript modules.</p>
+          </div>
+          <div class="outage-mode-group" role="group" aria-label="Simulation view mode">
+            <button class="btn-mode btn-mode-naive" type="button" id="outage-mode-naive" data-mode="naive">💥 Watch Naive Break</button>
+            <button class="btn-mode btn-mode-compare active" type="button" id="outage-mode-compare" data-mode="compare">⚡ Side-by-Side Diff</button>
+            <button class="btn-mode btn-mode-fixed" type="button" id="outage-mode-fixed" data-mode="fixed">🛡️ Run Fixed Engine</button>
           </div>
         </div>
-        <div class="walkthrough-grid">
-          <article class="tour-card" data-step="step1_dual_lexicon">
+
+        <div class="walkthrough-grid outages-grid-4">
+          <article class="tour-card active" data-step="outage1_boolean_regex">
             <div class="tour-card-top">
-              <span class="badge badge-cyan" id="tour-step1-badge">Step 1 · Dual-Zone Lexicon</span>
-              <span class="badge badge-indigo tour-active-pill" id="tour-step1-active" hidden>Active Scenario</span>
+              <span class="badge badge-cyan" id="tour-step1-badge">Outage 1 · Moderation &amp; Regex</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step1-active">Active Outage</span>
             </div>
-            <h3 class="tour-card-title" id="tour-step1-title">Article Quote Allowed vs Comment Lure Shadowed</h3>
+            <h3 class="tour-card-title" id="tour-step1-title">Boolean deleted=true &amp; Keyword Regex Chaos</h3>
             <p class="tour-card-desc" id="tour-step1-desc">
-              See why an anti-scam notice quoting a WeChat refund script stays public in Content Zone, while the exact same lure in a comment is shadowed.
+              Replays an anti-scam quote &amp; honest dining critique vs scam bait + delayed v1 callback.
             </p>
-            <button class="btn-secondary tour-run-btn" type="button" data-step="step1_dual_lexicon" id="tour-step1-btn">Run Step 1 ▶</button>
+            <button class="btn-primary tour-run-btn" type="button" data-step="outage1_boolean_regex" id="tour-step1-btn">Run Outage 1 ▶</button>
           </article>
 
-          <article class="tour-card" data-step="step2_retraction_cascade">
+          <article class="tour-card" data-step="outage2_ghosting_cascade">
             <div class="tour-card-top">
-              <span class="badge badge-indigo" id="tour-step2-badge">Step 2 · 5-Projection Retraction</span>
-              <span class="badge badge-indigo tour-active-pill" id="tour-step2-active" hidden>Active Scenario</span>
+              <span class="badge badge-indigo" id="tour-step2-badge">Outage 2 · Retraction Cascade</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step2-active" hidden>Active Outage</span>
             </div>
-            <h3 class="tour-card-title" id="tour-step2-title">Edit / Delete Review → Zero Leaks Across 5 Consumers</h3>
+            <h3 class="tour-card-title" id="tour-step2-title">Deleted Comment Ghosting Across 5 Read Surfaces</h3>
             <p class="tour-card-desc" id="tour-step2-desc">
-              Mutate &amp; retract c_poi_wait_20 and watch Read Cache/Recs, Sharded Counters, Notification Previews, Search Index, and AI/GEO Citations purge stale claims.
+              Deletes an approved review due to late report; naive leaks across 4/5 downstream surfaces.
             </p>
-            <button class="btn-secondary tour-run-btn" type="button" data-step="step2_retraction_cascade" id="tour-step2-btn">Run Step 2 ▶</button>
+            <button class="btn-secondary tour-run-btn" type="button" data-step="outage2_ghosting_cascade" id="tour-step2-btn">Run Outage 2 ▶</button>
           </article>
 
-          <article class="tour-card" data-step="step3_viral_stale_race">
+          <article class="tour-card" data-step="outage3_viral_lockup">
             <div class="tour-card-top">
-              <span class="badge badge-cyan" id="tour-step3-badge">Step 3 · Viral Spike &amp; Stale Race</span>
-              <span class="badge badge-indigo tour-active-pill" id="tour-step3-active" hidden>Active Scenario</span>
+              <span class="badge badge-cyan" id="tour-step3-badge">Outage 3 · Viral Spike &amp; Drift</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step3-active" hidden>Active Outage</span>
             </div>
-            <h3 class="tour-card-title" id="tour-step3-title">500× Read Collapse &amp; Stale v1 Callback Rejection</h3>
+            <h3 class="tour-card-title" id="tour-step3-title">Viral Thread 500 → 1,200 QPS Lockup &amp; Counter Drift</h3>
             <p class="tour-card-desc" id="tour-step3-desc">
-              Coalesce 500 concurrent reads into 1 backend query (99.8%) and block 50/50 delayed v1 ML callbacks with optimistic expectedVersion.
+              Simulates a celebrity post traffic burst: row locks &amp; -37 drift vs single-flight &amp; 8 shards.
             </p>
-            <button class="btn-secondary tour-run-btn" type="button" data-step="step3_viral_stale_race" id="tour-step3-btn">Run Step 3 ▶</button>
+            <button class="btn-secondary tour-run-btn" type="button" data-step="outage3_viral_lockup" id="tour-step3-btn">Run Outage 3 ▶</button>
+          </article>
+
+          <article class="tour-card" data-step="outage4_brigading_sort">
+            <div class="tour-card-top">
+              <span class="badge badge-indigo" id="tour-step4-badge">Outage 4 · Anti-Brigading Sort</span>
+              <span class="badge badge-indigo tour-active-pill" id="tour-step4-active" hidden>Active Outage</span>
+            </div>
+            <h3 class="tour-card-title" id="tour-step4-title">Early-Bird &amp; Brigading Sort Gaming</h3>
+            <p class="tour-card-desc" id="tour-step4-desc">
+              180 coordinated downvotes bury a verified answer to #9; Wilson + Trust keeps it at #1.
+            </p>
+            <button class="btn-secondary tour-run-btn" type="button" data-step="outage4_brigading_sort" id="tour-step4-btn">Run Outage 4 ▶</button>
           </article>
         </div>
 
-        <div class="walkthrough-outcome" id="walkthrough-outcome" hidden>
-          <div class="walkthrough-outcome-head">
-            <strong id="walkthrough-outcome-title"></strong>
-            <button class="btn-sm" id="walkthrough-dismiss-btn" type="button">Clear highlight</button>
+        <!-- Active Outage Stage: 3 Plain-Language Blocks -->
+        <div class="outage-stage" id="outage-stage">
+          <div class="outage-stage-head">
+            <div class="outage-stage-headline-wrap">
+              <strong id="walkthrough-outcome-title">Outage 1 Simulation Ready</strong>
+              <p class="walkthrough-outcome-body" id="walkthrough-outcome-body"></p>
+              <div class="chip-row" id="walkthrough-outcome-chips" style="margin-bottom:0;"></div>
+            </div>
+            <div class="outage-stage-actions">
+              <button class="btn-naive-cta" type="button" id="stage-btn-naive">💥 Watch Naive Break</button>
+              <button class="btn-fixed-cta" type="button" id="stage-btn-fixed">🛡️ Run Fixed Engine</button>
+              <button class="btn-secondary" type="button" id="stage-btn-deep-tab">Open in Deep Workbench →</button>
+            </div>
           </div>
-          <p class="walkthrough-outcome-body" id="walkthrough-outcome-body"></p>
-          <div class="chip-row" id="walkthrough-outcome-chips" style="margin-bottom:0;"></div>
+
+          <div class="outage-blocks">
+            <!-- Block 1: What Breaks in Naive Code -->
+            <div class="outage-block outage-block-breaks">
+              <div class="outage-block-label" id="outage-block-breaks-title">What Breaks in Naive Code</div>
+              <p class="outage-block-text" id="outage-block-breaks-body"></p>
+            </div>
+
+            <!-- Block 2: Live Simulation Diff -->
+            <div class="outage-block outage-block-diff">
+              <div class="outage-block-label" id="outage-block-diff-title">Live Simulation Diff</div>
+              <div class="diff-grid" id="outage-diff-grid">
+                <div class="diff-col diff-naive" id="diff-col-naive">
+                  <div class="diff-col-head">
+                    <span class="diff-col-title" id="diff-naive-col-title">💥 Naive Day-1 Code</span>
+                    <span class="badge state-rejected" id="diff-naive-badge">BROKEN</span>
+                  </div>
+                  <p class="diff-col-summary" id="diff-naive-summary"></p>
+                  <div class="diff-rows" id="diff-naive-rows"></div>
+                  <div class="diff-trace" id="diff-naive-trace"></div>
+                </div>
+                <div class="diff-col diff-fixed" id="diff-col-fixed">
+                  <div class="diff-col-head">
+                    <span class="diff-col-title" id="diff-fixed-col-title">🛡️ Fixed comment-101-engine</span>
+                    <span class="badge state-public" id="diff-fixed-badge">FIXED</span>
+                  </div>
+                  <p class="diff-col-summary" id="diff-fixed-summary"></p>
+                  <div class="diff-rows" id="diff-fixed-rows"></div>
+                  <div class="diff-trace" id="diff-fixed-trace"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 3: What You Learn + Source Module -->
+            <div class="outage-block outage-block-learn">
+              <div class="outage-block-label" id="outage-block-learn-title">What You Learn + Source Module</div>
+              <p class="outage-block-text" id="outage-block-learn-body"></p>
+              <div class="source-links-row" id="outage-source-links"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -162,7 +235,7 @@ const verdict = engine.lexicon.evaluate({ body: '加我微信 wx_refund99', surf
         </div>
       </section>
 
-      <div class="tabs" role="tablist" aria-label="Architecture workbench views">
+      <div class="tabs" role="tablist" aria-label="Deep architecture workbench views">
         <button class="tab-btn" role="tab" id="tab-btn-governance" aria-selected="true" aria-controls="panel-governance" data-tab="governance">
           1. Governance &amp; Dual Lexicon
         </button>

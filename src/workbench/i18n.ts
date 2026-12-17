@@ -10,8 +10,9 @@ export interface WalkthroughStepCopy {
   badge: string;
   title: string;
   summary: string;
+  whatBreaks: string;
+  whatYouLearn: string;
   cta: string;
-  runningCta: string;
   activeBadge: string;
 }
 
@@ -35,9 +36,9 @@ export interface WorkbenchCopy {
     boundaryTitle: string;
     boundaryBody: string;
     notTitle: string;
-    notBodyPrefix: string;
     notLinkText: string;
-    notBodySuffix: string;
+    notCompanionLabel: string;
+    notEngineLabel: string;
   };
   snippet: {
     title: string;
@@ -50,11 +51,22 @@ export interface WorkbenchCopy {
   walkthrough: {
     headerTitle: string;
     headerSub: string;
+    naiveBtn: string;
+    fixedBtn: string;
+    compareBtn: string;
+    deepTabBtn: string;
+    blockBreaksTitle: string;
+    blockDiffTitle: string;
+    blockLearnTitle: string;
+    naiveColTitle: string;
+    fixedColTitle: string;
+    sourceModulesLabel: string;
     dismissBtn: string;
     steps: {
-      step1_dual_lexicon: WalkthroughStepCopy;
-      step2_retraction_cascade: WalkthroughStepCopy;
-      step3_viral_stale_race: WalkthroughStepCopy;
+      outage1_boolean_regex: WalkthroughStepCopy;
+      outage2_ghosting_cascade: WalkthroughStepCopy;
+      outage3_viral_lockup: WalkthroughStepCopy;
+      outage4_brigading_sort: WalkthroughStepCopy;
     };
   };
   kpi: {
@@ -258,11 +270,11 @@ export function resolveLocale(search?: string): Locale {
 export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
   en: {
     htmlLang: 'en',
-    pageTitle: 'comment-101-engine — Governance, Dual-Lexicon & Retraction Outbox Workbench',
+    pageTitle: 'comment-101-engine — 4 Production Comment Outages Lab & TypeScript Kernel',
     topbar: {
-      versionBadge: 'v1.2.0',
+      versionBadge: 'v1.3.0',
       subtitle:
-        'Non-boolean versioned moderation state machine, Content-Zone vs Comment-Zone risk lexicons, hot-thread single-flight shield, and 5-projection retraction outbox.',
+        '4 Production Comment Outages Lab & pure-TypeScript kernel — non-boolean moderation, 5-surface outbox retraction, single-flight hot threads, and anti-brigading Wilson ranking.',
       resetBtn: 'Reset Seed',
       githubRepo: 'GitHub Repo',
       landscape: 'Landscape',
@@ -271,18 +283,18 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
       langLabelZh: '中文',
     },
     positioning: {
-      eyebrow: 'Positioning & Production Adaptation Boundary',
-      whatTitle: 'What This Is',
+      eyebrow: '5-Second Answer · Why This Exists',
+      whatTitle: 'The Trap',
       whatBody:
-        'An executable reference architecture and failure-mode simulator for mid/large UGC comment platforms (merchant reviews, POIs, commerce feeds, Q&A communities), implementing the 5-chapter Comment Systems 101 series.',
-      boundaryTitle: 'Production Adaptation Boundary',
+        'Boolean is_deleted + single keyword blacklist + SELECT COUNT(*) works on Day 1 — until real traffic hits.',
+      boundaryTitle: 'What This Teaches',
       boundaryBody:
-        'Its pure-TypeScript core modules (12-state optimistic-locked moderation machine, dual-zone lexicons, single-flight coalescing, 8-shard counters, monotonic outbox) reflect real production contracts you can lift into services; this repo runs on in-memory simulated storage without Kafka/Redis/SQL so you can chaos-test all 4 failure modes locally in milliseconds.',
-      notTitle: 'What It Is NOT',
-      notBodyPrefix:
-        'Not a drop-in personal blog widget or forum portal. Looking for an anonymous comment box for an Astro personal blog? Use ',
+        'Interactive simulation & reference TypeScript kernel for the 4 production incidents that break comment systems at scale.',
+      notTitle: 'Companion Pick',
       notLinkText: 'd1-anon-comments',
-      notBodySuffix: ' instead.',
+      notCompanionLabel: 'Need a working minimal comment box for your Astro blog in 10 minutes?',
+      notEngineLabel:
+        'Learning or engineering high-concurrency moderation, cascade deletion & hot-thread architecture → stay here.',
     },
     snippet: {
       title: 'Adoptable Engine & CLI',
@@ -293,36 +305,68 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
       copiedBtn: 'Copied ✓',
     },
     walkthrough: {
-      headerTitle: '3-Minute Guided Tour · 4 Production Pitfalls of Mid/Large Comment Systems',
-      headerSub: 'Click any scenario card to execute it live in the browser engine and inspect the resulting state.',
+      headerTitle: '4 Production Comment Outages Lab — 💥 Watch Naive Break vs 🛡️ Run Fixed Engine',
+      headerSub:
+        'Select any real-world outage below and toggle Naive Break vs Fixed Engine to compare live metrics, trace logs, and reusable TypeScript modules.',
+      naiveBtn: '💥 Watch Naive Break',
+      fixedBtn: '🛡️ Run Fixed Engine',
+      compareBtn: '⚡ Side-by-Side Diff',
+      deepTabBtn: 'Open in Deep Workbench →',
+      blockBreaksTitle: 'What Breaks in Naive Code',
+      blockDiffTitle: 'Live Simulation Diff',
+      blockLearnTitle: 'What You Learn + Source Module',
+      naiveColTitle: '💥 Naive Day-1 Code',
+      fixedColTitle: '🛡️ Fixed comment-101-engine',
+      sourceModulesLabel: 'Source Module(s):',
       dismissBtn: 'Clear highlight',
       steps: {
-        step1_dual_lexicon: {
-          badge: 'Step 1 · Dual-Zone Lexicon',
-          title: 'Article Quote Allowed vs Comment Lure Shadowed',
+        outage1_boolean_regex: {
+          badge: 'Outage 1 · Moderation & Regex',
+          title: 'Boolean deleted=true & Keyword Regex Chaos',
           summary:
-            'See why an anti-scam notice quoting a WeChat refund script stays public in Content Zone, while the exact same lure in a comment is shadowed.',
-          cta: 'Run Step 1 ▶',
-          runningCta: 'Running...',
-          activeBadge: 'Active Scenario',
+            'Replays an anti-scam quote & honest dining critique vs scam bait + delayed v1 callback.',
+          whatBreaks:
+            'A global keyword regex flags an editorial anti-scam quote as deleted=true, merchant complaints hide genuine critiques, and a delayed v1 ML callback flips is_deleted=false to resurrect spam.',
+          whatYouLearn:
+            'Replace booleans with an optimistic-locked 12-state ModerationCase (lifecycle × visibility × riskTier × appealStatus) and isolate Content-Zone vs Comment-Zone lexicons.',
+          cta: 'Run Outage 1 ▶',
+          activeBadge: 'Active Outage',
         },
-        step2_retraction_cascade: {
-          badge: 'Step 2 · 5-Projection Retraction',
-          title: 'Edit / Delete Review → Zero Leaks Across 5 Consumers',
+        outage2_ghosting_cascade: {
+          badge: 'Outage 2 · Retraction Cascade',
+          title: 'Deleted Comment Ghosting Across 5 Read Surfaces',
           summary:
-            'Mutate & retract c_poi_wait_20 and watch Read Cache/Recs, Sharded Counters, Notification Previews, Search Index, and AI/GEO Citations purge stale claims.',
-          cta: 'Run Step 2 ▶',
-          runningCta: 'Running...',
-          activeBadge: 'Active Scenario',
+            'Deletes an approved review due to late report; naive leaks across 4/5 downstream surfaces.',
+          whatBreaks:
+            'Updating only the primary comments table leaves Hot Feed caches, Reply/Notification snippets, Search indexes, and AI/GEO citations serving ghosted claims for hours.',
+          whatYouLearn:
+            'Emit atomic Transactional Outbox events with monotonic (objectVersion, seq) watermarks so all 5 consumers evict, scrub, or recompute synchronously with 0/5 leaks.',
+          cta: 'Run Outage 2 ▶',
+          activeBadge: 'Active Outage',
         },
-        step3_viral_stale_race: {
-          badge: 'Step 3 · Viral Spike & Stale Race',
-          title: '500× Read Collapse & Stale v1 Callback Rejection',
+        outage3_viral_lockup: {
+          badge: 'Outage 3 · Viral Spike & Drift',
+          title: 'Viral Thread 500 → 1,200 QPS Lockup & Counter Drift',
           summary:
-            'Coalesce 500 concurrent reads into 1 backend query (99.8%) and block 50/50 delayed v1 ML callbacks with optimistic expectedVersion.',
-          cta: 'Run Step 3 ▶',
-          runningCta: 'Running...',
-          activeBadge: 'Active Scenario',
+            'Simulates a celebrity post traffic burst: row locks & -37 drift vs single-flight & 8 shards.',
+          whatBreaks:
+            'Uncoalesced SELECT COUNT(*) queries slam the DB on every cold read while single-row UPDATE likes=likes+1 causes row-lock contention (p99 1,840 ms) and -37 counter drift.',
+          whatYouLearn:
+            'Shield reads with in-flight single-flight coalescing (500 → 1 query) and spread reaction deltas across 8 idempotent shards with composite (sortScore, commentId) cursors.',
+          cta: 'Run Outage 3 ▶',
+          activeBadge: 'Active Outage',
+        },
+        outage4_brigading_sort: {
+          badge: 'Outage 4 · Anti-Brigading Sort',
+          title: 'Early-Bird & Brigading Sort Gaming',
+          summary:
+            '180 coordinated downvotes bury a verified answer to #9; Wilson + Trust keeps it at #1.',
+          whatBreaks:
+            'Naive (upvotes - downvotes) lets 180 coordinated downvotes bury a verified helpful answer down to #9 under early-bird noise, while raw CES mistakes bot-ring activity for growth.',
+          whatYouLearn:
+            'Quarantine sockpuppet vote rings in a behavioral layer, rank with Wilson Lower Bound + Author/Evidence Trust Weighting, and gate releases with non-compensatory guardrails.',
+          cta: 'Run Outage 4 ▶',
+          activeBadge: 'Active Outage',
         },
       },
     },
@@ -532,11 +576,11 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
   },
   zh: {
     htmlLang: 'zh-CN',
-    pageTitle: 'comment-101-engine — 非布尔治理、双区词库与五路撤回交互工作台',
+    pageTitle: 'comment-101-engine — 4 大生产评论故障实验室与 TypeScript 参考内核',
     topbar: {
-      versionBadge: 'v1.2.0',
+      versionBadge: 'v1.3.0',
       subtitle:
-        '非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿护盾与 5 路下游原子撤回 Outbox。',
+        '4 大生产评论故障实验室与纯 TypeScript 内核 —— 非布尔状态机、5 路 Outbox 撤回、热点单飞护盾与抗刷赞 Wilson 排序。',
       resetBtn: '重置数据',
       githubRepo: 'GitHub 仓库',
       landscape: '竞品对比',
@@ -545,18 +589,17 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
       langLabelZh: '中文',
     },
     positioning: {
-      eyebrow: '定位说明 · 适用边界与生产适配指南',
-      whatTitle: '这是什么',
+      eyebrow: '5 秒速览 · 这个项目解决什么问题',
+      whatTitle: '痛点在哪',
       whatBody:
-        '面向中大型 UGC 评论平台（商家点评、POI 地点、商品 Feed、问答社区）的可运行参考架构与故障模拟器，完整实现《评论101》五篇专栏工程契约。',
-      boundaryTitle: '生产适配边界',
+        '布尔值 is_deleted + 单张关键词黑名单 + SELECT COUNT(*) 在第一天完全够用 —— 直到真实流量与黑灰产打进来。',
+      boundaryTitle: '价值与可学内容',
       boundaryBody:
-        '纯 TypeScript 内核模块（12 态乐观锁状态机、内容/评论分表词库、单飞合并、8 分片计数、单调 Outbox）均按真实生产契约编写，可直接迁入业务服务；本仓库刻意使用零依赖内存模拟存储（不捆绑 Kafka/Redis/SQL），以便在毫秒内本地复现并压测全部 4 类生产故障。',
-      notTitle: '它不是什么',
-      notBodyPrefix:
-        '不是开箱即用的个人博客评论挂件或重型论坛。如果你只需要给 Astro 个人博客挂一个匿名评论框，请直接使用 ',
+        '面向规模化评论系统的 4 类真实生产事故交互式沙盒与纯 TS 参考内核：一次看懂「朴素写法怎么炸」与「完整架构怎么修」。',
+      notTitle: '选型区分',
       notLinkText: 'd1-anon-comments',
-      notBodySuffix: '。',
+      notCompanionLabel: '只想 10 分钟给 Astro 个人博客挂一个极简匿名评论框？',
+      notEngineLabel: '学习或落地高并发审核、五端级联撤回与热点抗击穿架构 → 看本仓库。',
     },
     snippet: {
       title: '可嵌入内核与 CLI',
@@ -567,36 +610,68 @@ export const WORKBENCH_COPY: Record<Locale, WorkbenchCopy> = {
       copiedBtn: '已复制 ✓',
     },
     walkthrough: {
-      headerTitle: '导览剧本 · 3 分钟看懂中大型评论系统的 4 个生产坑',
-      headerSub: '点击任意剧本卡片，引擎将在浏览器内实时执行对应动作并自动跳转高亮现场结果。',
+      headerTitle: '4 大生产评论故障实验室 — 💥 看朴素写法怎么炸 vs 🛡️ 跑通完整架构怎么修',
+      headerSub:
+        '点击任意真实生产事故，切换「朴素爆炸」与「完整架构」实时对比指标、执行轨迹与可复用 TypeScript 源码模块。',
+      naiveBtn: '💥 看朴素写法怎么炸',
+      fixedBtn: '🛡️ 跑通完整架构怎么修',
+      compareBtn: '⚡ 双边对照',
+      deepTabBtn: '在深度工作台页签查看 →',
+      blockBreaksTitle: '痛点现象 (What Breaks in Naive Code)',
+      blockDiffTitle: '实时数据对比 (Live Simulation Diff)',
+      blockLearnTitle: '可复用架构模式 (What You Learn + Source Module)',
+      naiveColTitle: '💥 朴素第一天写法',
+      fixedColTitle: '🛡️ 完整 comment-101-engine',
+      sourceModulesLabel: '对应源码模块：',
       dismissBtn: '收起高亮提示',
       steps: {
-        step1_dual_lexicon: {
-          badge: '第 1 步 · 双区词库隔离',
-          title: '反诈正文引用放行 vs 评论区同款引流秒进影子隔离',
+        outage1_boolean_regex: {
+          badge: '事故 1 · 状态机与风控',
+          title: '非布尔状态机 + 语义分层风控',
           summary:
-            '同一句“加我微信 wx_refund99 私下退款”出现在商家公告/反诈正文区合法放行，发到评论区则立即被分表词库拦截脱敏。',
-          cta: '运行第 1 步 ▶',
-          runningCta: '执行中...',
-          activeBadge: '当前演示',
+            '重放正文反诈引用与真实差评 vs 评论区诈骗引流与延迟 v1 回调竞态。',
+          whatBreaks:
+            '全局关键词正则把科普正文引用直接置为 deleted=true 误杀，商家投诉一秒隐藏真实差评，延迟到达的 v1 回调又把 is_deleted 翻回 false 导致垃圾评复活。',
+          whatYouLearn:
+            '用带 expectedVersion 乐观锁的 12 态 ModerationCase（lifecycle × visibility × riskTier × appealStatus）取代布尔值，并物理隔离内容区与评论区双词表。',
+          cta: '演练事故 1 ▶',
+          activeBadge: '当前演练',
         },
-        step2_retraction_cascade: {
-          badge: '第 2 步 · 5 路撤回级联',
-          title: '编辑或删除评价 → 5 个下游投影零泄漏同步擦除',
+        outage2_ghosting_cascade: {
+          badge: '事故 2 · 撤回级联',
+          title: '撤回/删评漏传播：前台已删、热榜还在',
           summary:
-            '修改并删除核心地标评论 c_poi_wait_20，实时观察读缓存/推荐、分片计数、通知预览、搜索索引与 AI/GEO 引用彻底清除旧文本。',
-          cta: '运行第 2 步 ▶',
-          runningCta: '执行中...',
-          activeBadge: '当前演示',
+            '因投诉删掉已过审评论：朴素写法在 4/5 个下游读面泄漏，Outbox 实现 0/5 泄漏。',
+          whatBreaks:
+            '只删主库 comments 行而不发撤回事件，热榜读缓存、通知/回复摘要、搜索缓存与 AI/GEO 引用仍会继续展示已删除文本数小时。',
+          whatYouLearn:
+            '在同事务原子追加带单调 (objectVersion, seq) 水位的 Outbox 事件，同步驱逐、脱敏并重算全部 5 路下游投影，实现 0/5 泄漏。',
+          cta: '演练事故 2 ▶',
+          activeBadge: '当前演练',
         },
-        step3_viral_stale_race: {
-          badge: '第 3 步 · 热点冲击与旧回调竞态',
-          title: '500 并发读单飞归并 1 次 + 拦截 50/50 延迟旧回调',
+        outage3_viral_lockup: {
+          badge: '事故 3 · 爆帖锁死与漂移',
+          title: '爆帖并发写锁死与评论计数漂移',
           summary:
-            '将 500 次热点并发读合并为 1 次后端查询（99.8%），并用 expectedVersion 乐观锁阻断所有延迟到达的 v1 机审旧回调。',
-          cta: '运行第 3 步 ▶',
-          runningCta: '执行中...',
-          activeBadge: '当前演示',
+            '模拟 500 → 1,200 QPS 突发洪峰：行锁 1,840 ms / 漂移 -37 vs 单飞合并与 8 分片。',
+          whatBreaks:
+            '无合并的 SELECT COUNT(*) 穿透打满数据库，单行 UPDATE likes=likes+1 引发严重行锁争用（p99 1,840 ms）与重复重试导致的 -37 计数漂移。',
+          whatYouLearn:
+            '用单飞合并器将 500 并发读折叠为 1 次查询，并用 8 分片幂等写后缓冲 + (sortScore, commentId) 复合游标消除锁争用与翻页漏条。',
+          cta: '演练事故 3 ▶',
+          activeBadge: '当前演练',
+        },
+        outage4_brigading_sort: {
+          badge: '事故 4 · 抗刷赞控评排序',
+          title: '前排刷赞控评与恶意点踩埋没干货',
+          summary:
+            '180 次协同恶意点踩把核验干货埋到 #9；Wilson 下界 + 证据加权稳居 #1。',
+          whatBreaks:
+            '朴素「赞数 - 踩数」排序下，180 次协同恶意点踩会把真实干货埋没至第 #9 名、让早鸟水评霸占 #1；未归一化 CES 还会把水军刷量误判为增长。',
+          whatYouLearn:
+            '在行为层物理剥离互赞水军环，采用 Wilson 置信下界 + 作者/证据可信加权排序，并用非补偿护栏阻断 CES 刷量陷阱。',
+          cta: '演练事故 4 ▶',
+          activeBadge: '当前演练',
         },
       },
     },

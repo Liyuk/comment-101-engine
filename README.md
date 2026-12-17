@@ -1,19 +1,24 @@
 # comment-101-engine
 
-[中文说明](./README.zh-CN.md) · [Interactive Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md) · [Project Story](./docs/PROJECT_STORY.md)
+[中文说明](./README.zh-CN.md) · [Interactive Outages Lab (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [交互故障实验室 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md) · [Project Story](./docs/PROJECT_STORY.md)
 
-**Zero-runtime-dependency Node 24 + TypeScript reference engine (`v1.2.0`) for non-boolean comment governance, dual-zone risk lexicons, hot-thread single-flight shielding, and 5-projection retraction propagation.**
+**Zero-runtime-dependency Node 24 + TypeScript reference engine (`v1.3.0`) & 4 Production Comment Outages Lab (`💥 Watch Naive Break` vs `🛡️ Run Fixed Engine`).**
 
-> ### Positioning & Production Adaptation Boundary
-> - **What this is**: An executable reference architecture and failure-mode simulator for **mid/large UGC comment platforms** (merchant reviews, POIs, commerce feeds, Q&A communities) based on the 5-chapter [*Comment Systems 101*](https://liyuk.com/writing/2026/10/comment-101/) series.
-> - **Is it production-ready?** Its **pure-TypeScript core modules** (12-state optimistic-locked moderation state machine, Content-Zone vs Comment-Zone dual lexicons, single-flight coalescing, 8-shard counters, monotonic versioned outbox) reflect real production contracts and can be lifted into production services; however, this repo deliberately runs on **in-memory simulated storage without Kafka/Redis/SQL** so you can inspect and chaos-test all 4 failure modes locally in milliseconds.
-> - **Not a personal blog plugin**: Looking for a drop-in anonymous comment box for an Astro personal blog? Use **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)** instead!
+> ### 5-Second Reader Answer · Why This Exists
+> - **The Trap:** *"Boolean `is_deleted` + single keyword blacklist + `SELECT COUNT(*)` works on Day 1 — until real traffic hits."*
+> - **What This Teaches:** *"Interactive simulation & reference TypeScript kernel for the 4 production incidents that break comment systems at scale."*
+> - **Companion Pick:** Need a working minimal comment box for your Astro blog in 10 minutes? Use **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**. Learning or engineering high-concurrency moderation, cascade deletion & hot-thread architecture? **Use `comment-101-engine`.**
 
 Lightweight self-hosted comment widgets (`Remark42`, `Artalk`, `Isso`, `Coral`) treat moderation as boolean flags or single word blacklists (with Coral's toxicity plugin tied to Jigsaw Perspective API, shutting down **December 31, 2026**), while OSS Trust & Safety suites (`ROOST Osprey/Coop`) ship six+ heavy infrastructure dependencies with zero comment/thread/POI domain primitives. Neither ships a verifiable outbox retracting deleted or overturned claims from downstream Search, Notification Previews, and AI Summaries / GEO citations.
 
-`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript — including a **Systems Engineering Blueprint** bilingual (`EN / 中文`) interactive workbench with a **3-Step Guided Tour**, copyable TypeScript/CLI quickstart, and monospaced state-machine badges.
+`comment-101-engine` bridges the **comment data plane** and **governance control plane** in pure, testable TypeScript — featuring a **4 Production Comment Outages Lab** (`EN / 中文` toggle + `?lang=zh|en`) where every scenario contrasts **`💥 Watch Naive Break`** against **`🛡️ Run Fixed Engine`** with plain-language explanations, live simulation diffs, and direct links to the reusable TypeScript modules:
 
-![Governance & Dual-Zone Lexicon Workbench](./docs/screenshots/hero.webp)
+1. **Outage 1 · Boolean `deleted=true` & Keyword Regex Chaos** → [`src/governance/state-machine.ts`](./src/governance/state-machine.ts) & [`src/governance/risk.ts`](./src/governance/risk.ts)
+2. **Outage 2 · Deleted Comment Ghosting Across 5 Read Surfaces (`4/5` leaked vs `0/5` leaked)** → [`src/pipeline/propagation.ts`](./src/pipeline/propagation.ts)
+3. **Outage 3 · Viral Thread `500 → 1,200 QPS` `SELECT COUNT(*)` Lockup & Counter Drift (`p99 1,840 ms / -37` vs `500 → 1` query / `0` drift)** → [`src/runtime/hot-thread.ts`](./src/runtime/hot-thread.ts)
+4. **Outage 4 · Early-Bird & Brigading Sort Gaming (`#9` buried vs `#1` Wilson + Trust)** → [`src/metrics/evaluation.ts`](./src/metrics/evaluation.ts) & [`src/runtime/hot-thread.ts`](./src/runtime/hot-thread.ts)
+
+![4 Production Comment Outages Lab Workbench](./docs/screenshots/hero.webp)
 
 ---
 
@@ -43,16 +48,16 @@ Run `npm run bench` (or `npx comment-101-engine bench`) to reproduce determinist
 
 | Benchmark Suite | Verified Measurement (`Seed = 20261214`) | Invariant Status |
 | --- | --- | --- |
-| **500× Viral Hot-Thread Stampede** | `500` concurrent reads → **`1` backend query** (`99.8%` coalesced) · `p95 4.92 ms` | **PASS** |
+| **500× Viral Hot-Thread Stampede** | `500` concurrent reads → **`1` backend query** (`99.8%` coalesced) · `p95 < 10 ms` | **PASS** |
 | **8-Shard Counters & Cursor Pagination** | `120` writes (`20` idempotent dupes ignored), **`0` drift** · **`0` dupes / `0` skips** | **PASS** |
 | **Stale-Callback & Edit/Delete Race Fuzz** | `50` delayed `v1` callbacks fired across `25` raced comments → **`50/50` rejected** | **0 Resurrections** |
 | **Dual-Zone Lexicon & Anti-Manipulation** | `0/3` Content-Zone FP · `100%` Comment scam catch · `100%` genuine negatives kept · `6` vote-ring accounts quarantined (`18` votes stripped) | **PASS** |
-| **5-Projection Outbox Retraction SLA** | `30` retraction ops (`435` deliveries) · `p95 0.015 ms` · `50` stale replays dropped | **0 Stale Leaks** |
+| **5-Projection Outbox Retraction SLA** | `30` retraction ops (`435` deliveries) · `p95 < 0.05 ms` · `50` stale replays dropped | **0 Stale Leaks** |
 | **Circuit Breaker & CES-Trap Guardrails** | Outage `OPEN`: `2` high-risk held, `1` low-risk bypassed · Gamed CES `+281.5%` blocked at `Stage 1/4` | **PASS** |
 
-![5-Projection Retraction Cascade Workbench](./docs/screenshots/retraction-cascade.webp)
+![5-Projection Retraction Outage Lab](./docs/screenshots/outage-cascade.webp)
 
-![Viral Chaos & Anti-Manipulation Telemetry](./docs/screenshots/viral-chaos-bench.webp)
+![Viral Hot-Thread Lockup & Single-Flight Lab](./docs/screenshots/hot-thread.webp)
 
 ---
 

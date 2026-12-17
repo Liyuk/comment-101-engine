@@ -1,4 +1,5 @@
 import {
+  WALKTHROUGH_STEPS,
   WORKBENCH_COPY,
   createSeededEngine,
   evaluateMetricsFromStore,
@@ -19,7 +20,8 @@ const STATE = {
   snippetMode: 'import',
   selectedCommentId: 'c_poi_wait_20',
   activeTab: 'governance',
-  activeTourStep: null,
+  activeTourStep: 'outage1_boolean_regex',
+  outageViewMode: 'compare',
   tourOutcome: null,
   chaos: {
     burst: null,
@@ -46,14 +48,15 @@ const els = {
   topLinkLandscape: document.getElementById('top-link-landscape'),
   topLinkStory: document.getElementById('top-link-story'),
 
+  posEyebrow: document.getElementById('pos-eyebrow'),
   posWhatTitle: document.getElementById('pos-what-title'),
   posWhatBody: document.getElementById('pos-what-body'),
   posBoundaryTitle: document.getElementById('pos-boundary-title'),
   posBoundaryBody: document.getElementById('pos-boundary-body'),
   posNotTitle: document.getElementById('pos-not-title'),
-  posNotPrefix: document.getElementById('pos-not-prefix'),
   posNotLink: document.getElementById('pos-not-link'),
-  posNotSuffix: document.getElementById('pos-not-suffix'),
+  posCompanionLabel: document.getElementById('pos-companion-label'),
+  posEngineLabel: document.getElementById('pos-engine-label'),
 
   snippetTitle: document.getElementById('snippet-title'),
   snippetHint: document.getElementById('snippet-hint'),
@@ -64,6 +67,10 @@ const els = {
 
   tourHeaderTitle: document.getElementById('tour-header-title'),
   tourHeaderSub: document.getElementById('tour-header-sub'),
+  outageModeBtns: [...document.querySelectorAll('.btn-mode')],
+  outageModeNaive: document.getElementById('outage-mode-naive'),
+  outageModeCompare: document.getElementById('outage-mode-compare'),
+  outageModeFixed: document.getElementById('outage-mode-fixed'),
   tourCards: [...document.querySelectorAll('.tour-card')],
   tourRunBtns: [...document.querySelectorAll('.tour-run-btn')],
   tourStep1Badge: document.getElementById('tour-step1-badge'),
@@ -81,11 +88,37 @@ const els = {
   tourStep3Title: document.getElementById('tour-step3-title'),
   tourStep3Desc: document.getElementById('tour-step3-desc'),
   tourStep3Btn: document.getElementById('tour-step3-btn'),
-  walkthroughOutcome: document.getElementById('walkthrough-outcome'),
+  tourStep4Badge: document.getElementById('tour-step4-badge'),
+  tourStep4Active: document.getElementById('tour-step4-active'),
+  tourStep4Title: document.getElementById('tour-step4-title'),
+  tourStep4Desc: document.getElementById('tour-step4-desc'),
+  tourStep4Btn: document.getElementById('tour-step4-btn'),
+
+  outageStage: document.getElementById('outage-stage'),
   walkthroughOutcomeTitle: document.getElementById('walkthrough-outcome-title'),
   walkthroughOutcomeBody: document.getElementById('walkthrough-outcome-body'),
   walkthroughOutcomeChips: document.getElementById('walkthrough-outcome-chips'),
-  walkthroughDismissBtn: document.getElementById('walkthrough-dismiss-btn'),
+  stageBtnNaive: document.getElementById('stage-btn-naive'),
+  stageBtnFixed: document.getElementById('stage-btn-fixed'),
+  stageBtnDeepTab: document.getElementById('stage-btn-deep-tab'),
+  outageBlockBreaksTitle: document.getElementById('outage-block-breaks-title'),
+  outageBlockBreaksBody: document.getElementById('outage-block-breaks-body'),
+  outageBlockDiffTitle: document.getElementById('outage-block-diff-title'),
+  outageBlockLearnTitle: document.getElementById('outage-block-learn-title'),
+  outageBlockLearnBody: document.getElementById('outage-block-learn-body'),
+  outageSourceLinks: document.getElementById('outage-source-links'),
+  diffColNaive: document.getElementById('diff-col-naive'),
+  diffColFixed: document.getElementById('diff-col-fixed'),
+  diffNaiveColTitle: document.getElementById('diff-naive-col-title'),
+  diffFixedColTitle: document.getElementById('diff-fixed-col-title'),
+  diffNaiveBadge: document.getElementById('diff-naive-badge'),
+  diffFixedBadge: document.getElementById('diff-fixed-badge'),
+  diffNaiveSummary: document.getElementById('diff-naive-summary'),
+  diffFixedSummary: document.getElementById('diff-fixed-summary'),
+  diffNaiveRows: document.getElementById('diff-naive-rows'),
+  diffFixedRows: document.getElementById('diff-fixed-rows'),
+  diffNaiveTrace: document.getElementById('diff-naive-trace'),
+  diffFixedTrace: document.getElementById('diff-fixed-trace'),
 
   tabs: [...document.querySelectorAll('.tab-btn')],
   panels: [...document.querySelectorAll('.panel')],
@@ -281,41 +314,59 @@ function applyStaticTranslations() {
   els.topLinkLandscape.textContent = copy.topbar.landscape;
   els.topLinkStory.textContent = copy.topbar.projectStory;
 
+  els.posEyebrow.textContent = copy.positioning.eyebrow;
   els.posWhatTitle.textContent = copy.positioning.whatTitle;
   els.posWhatBody.textContent = copy.positioning.whatBody;
   els.posBoundaryTitle.textContent = copy.positioning.boundaryTitle;
   els.posBoundaryBody.textContent = copy.positioning.boundaryBody;
   els.posNotTitle.textContent = copy.positioning.notTitle;
-  els.posNotPrefix.textContent = copy.positioning.notBodyPrefix;
   els.posNotLink.innerHTML = `<strong>${esc(copy.positioning.notLinkText)}</strong>`;
-  els.posNotSuffix.textContent = copy.positioning.notBodySuffix;
+  els.posCompanionLabel.textContent = copy.positioning.notCompanionLabel;
+  els.posEngineLabel.textContent = copy.positioning.notEngineLabel;
 
   renderSnippetBar();
 
   els.tourHeaderTitle.textContent = copy.walkthrough.headerTitle;
   els.tourHeaderSub.textContent = copy.walkthrough.headerSub;
-  els.walkthroughDismissBtn.textContent = copy.walkthrough.dismissBtn;
+  els.outageModeNaive.textContent = copy.walkthrough.naiveBtn;
+  els.outageModeCompare.textContent = copy.walkthrough.compareBtn;
+  els.outageModeFixed.textContent = copy.walkthrough.fixedBtn;
+  els.stageBtnNaive.textContent = copy.walkthrough.naiveBtn;
+  els.stageBtnFixed.textContent = copy.walkthrough.fixedBtn;
+  els.stageBtnDeepTab.textContent = copy.walkthrough.deepTabBtn;
+  els.outageBlockBreaksTitle.textContent = copy.walkthrough.blockBreaksTitle;
+  els.outageBlockDiffTitle.textContent = copy.walkthrough.blockDiffTitle;
+  els.outageBlockLearnTitle.textContent = copy.walkthrough.blockLearnTitle;
+  els.diffNaiveColTitle.textContent = copy.walkthrough.naiveColTitle;
+  els.diffFixedColTitle.textContent = copy.walkthrough.fixedColTitle;
 
-  const s1 = copy.walkthrough.steps.step1_dual_lexicon;
+  const s1 = copy.walkthrough.steps.outage1_boolean_regex;
   els.tourStep1Badge.textContent = s1.badge;
   els.tourStep1Active.textContent = s1.activeBadge;
   els.tourStep1Title.textContent = s1.title;
   els.tourStep1Desc.textContent = s1.summary;
   els.tourStep1Btn.textContent = s1.cta;
 
-  const s2 = copy.walkthrough.steps.step2_retraction_cascade;
+  const s2 = copy.walkthrough.steps.outage2_ghosting_cascade;
   els.tourStep2Badge.textContent = s2.badge;
   els.tourStep2Active.textContent = s2.activeBadge;
   els.tourStep2Title.textContent = s2.title;
   els.tourStep2Desc.textContent = s2.summary;
   els.tourStep2Btn.textContent = s2.cta;
 
-  const s3 = copy.walkthrough.steps.step3_viral_stale_race;
+  const s3 = copy.walkthrough.steps.outage3_viral_lockup;
   els.tourStep3Badge.textContent = s3.badge;
   els.tourStep3Active.textContent = s3.activeBadge;
   els.tourStep3Title.textContent = s3.title;
   els.tourStep3Desc.textContent = s3.summary;
   els.tourStep3Btn.textContent = s3.cta;
+
+  const s4 = copy.walkthrough.steps.outage4_brigading_sort;
+  els.tourStep4Badge.textContent = s4.badge;
+  els.tourStep4Active.textContent = s4.activeBadge;
+  els.tourStep4Title.textContent = s4.title;
+  els.tourStep4Desc.textContent = s4.summary;
+  els.tourStep4Btn.textContent = s4.cta;
 
   els.tabBtnGovernance.textContent = copy.tabs.governance;
   els.tabBtnOutbox.textContent = copy.tabs.outbox;
@@ -399,27 +450,71 @@ function applyStaticTranslations() {
   els.metricsThWhy.textContent = copy.metrics.headers[4];
 }
 
+function renderDiffRows(rows, locale) {
+  return rows
+    .map((r) => {
+      const badgeCls =
+        r.status === 'pass' ? 'state-public' : r.status === 'warn' ? 'state-shadow' : 'state-rejected';
+      return `
+        <div class="diff-row">
+          <span class="diff-row-label">${esc(r.label[locale])}</span>
+          <span class="badge ${badgeCls}">${esc(r.value[locale])}</span>
+        </div>`;
+    })
+    .join('');
+}
+
 function renderWalkthroughState() {
+  const copy = t();
+  const locale = STATE.locale;
+  const activeId = STATE.activeTourStep || 'outage1_boolean_regex';
   const stepMap = {
-    step1_dual_lexicon: els.tourStep1Active,
-    step2_retraction_cascade: els.tourStep2Active,
-    step3_viral_stale_race: els.tourStep3Active,
+    outage1_boolean_regex: els.tourStep1Active,
+    outage2_ghosting_cascade: els.tourStep2Active,
+    outage3_viral_lockup: els.tourStep3Active,
+    outage4_brigading_sort: els.tourStep4Active,
   };
 
   for (const card of els.tourCards) {
-    const active = card.dataset.step === STATE.activeTourStep;
+    const active = card.dataset.step === activeId;
     card.classList.toggle('active', active);
   }
   for (const btn of els.tourRunBtns) {
-    const active = btn.dataset.step === STATE.activeTourStep;
+    const active = btn.dataset.step === activeId;
     btn.classList.toggle('btn-primary', active);
     btn.classList.toggle('btn-secondary', !active);
   }
   for (const [stepId, pill] of Object.entries(stepMap)) {
-    pill.hidden = stepId !== STATE.activeTourStep;
+    pill.hidden = stepId !== activeId;
   }
 
-  // Clear previous component highlights
+  for (const mBtn of els.outageModeBtns) {
+    mBtn.classList.toggle('active', mBtn.dataset.mode === STATE.outageViewMode);
+  }
+  els.stageBtnNaive.classList.toggle('is-selected', STATE.outageViewMode === 'naive');
+  els.stageBtnFixed.classList.toggle('is-selected', STATE.outageViewMode === 'fixed');
+
+  els.diffColNaive.classList.toggle('is-focused', STATE.outageViewMode === 'naive');
+  els.diffColNaive.classList.toggle('is-dimmed', STATE.outageViewMode === 'fixed');
+  els.diffColFixed.classList.toggle('is-focused', STATE.outageViewMode === 'fixed');
+  els.diffColFixed.classList.toggle('is-dimmed', STATE.outageViewMode === 'naive');
+
+  const stepCopy = copy.walkthrough.steps[activeId];
+  const stepMeta = WALKTHROUGH_STEPS.find((s) => s.id === activeId);
+  if (stepCopy) {
+    els.outageBlockBreaksBody.textContent = stepCopy.whatBreaks;
+    els.outageBlockLearnBody.textContent = stepCopy.whatYouLearn;
+  }
+  if (stepMeta) {
+    els.outageSourceLinks.innerHTML = `<span class="source-links-label">${esc(copy.walkthrough.sourceModulesLabel)}</span>${stepMeta.sourceModules
+      .map(
+        (m) =>
+          `<a class="source-chip" href="${esc(m.url)}" target="_blank" rel="noreferrer">${esc(m.label)} ↗</a>`,
+      )
+      .join('')}`;
+  }
+
+  // Clear previous deep-tab highlights
   const highlightTargets = [
     els.dualVerdictBox,
     els.caseInspectorCard,
@@ -432,26 +527,32 @@ function renderWalkthroughState() {
     el.classList.remove('tour-highlight');
   }
 
-  if (!STATE.tourOutcome) {
-    els.walkthroughOutcome.hidden = true;
-    return;
-  }
-
   const out = STATE.tourOutcome;
-  els.walkthroughOutcome.hidden = false;
-  els.walkthroughOutcomeTitle.textContent = out.headline[STATE.locale];
-  els.walkthroughOutcomeBody.textContent = out.explanation[STATE.locale];
-  els.walkthroughOutcomeChips.innerHTML = out.highlights[STATE.locale]
+  if (!out) return;
+
+  els.walkthroughOutcomeTitle.textContent = out.headline[locale];
+  els.walkthroughOutcomeBody.textContent = out.explanation[locale];
+  els.walkthroughOutcomeChips.innerHTML = out.highlights[locale]
     .map((h) => `<span class="badge badge-blue">${esc(h)}</span>`)
     .join('');
 
-  if (out.stepId === 'step1_dual_lexicon') {
+  els.diffNaiveBadge.textContent = out.naive.badge[locale];
+  els.diffNaiveSummary.textContent = out.naive.summary[locale];
+  els.diffNaiveRows.innerHTML = renderDiffRows(out.naive.rows, locale);
+  els.diffNaiveTrace.innerHTML = out.naive.trace[locale].map((l) => `<div>${esc(l)}</div>`).join('');
+
+  els.diffFixedBadge.textContent = out.fixed.badge[locale];
+  els.diffFixedSummary.textContent = out.fixed.summary[locale];
+  els.diffFixedRows.innerHTML = renderDiffRows(out.fixed.rows, locale);
+  els.diffFixedTrace.innerHTML = out.fixed.trace[locale].map((l) => `<div>${esc(l)}</div>`).join('');
+
+  if (out.stepId === 'outage1_boolean_regex') {
     els.dualVerdictBox.classList.add('tour-highlight');
     els.caseInspectorCard.classList.add('tour-highlight');
-  } else if (out.stepId === 'step2_retraction_cascade') {
+  } else if (out.stepId === 'outage2_ghosting_cascade') {
     els.outboxLeakBanner.classList.add('tour-highlight');
     els.fiveProjectionsGrid.classList.add('tour-highlight');
-  } else if (out.stepId === 'step3_viral_stale_race') {
+  } else if (out.stepId === 'outage3_viral_lockup') {
     els.chaosChartCard.classList.add('tour-highlight');
     els.chaosTelemetryCard.classList.add('tour-highlight');
   }
@@ -1100,8 +1201,12 @@ function populateTargetSelect() {
     .join('');
 }
 
-async function triggerTourStep(stepId) {
+async function triggerTourStep(stepId, options = {}) {
+  const { modeOverride, switchTab = false } = options;
   STATE.activeTourStep = stepId;
+  if (modeOverride) {
+    STATE.outageViewMode = modeOverride;
+  }
   const { engine, outcome } = await runWalkthroughStep(stepId, STATE.engine);
   STATE.engine = engine;
   STATE.tourOutcome = outcome;
@@ -1109,7 +1214,7 @@ async function triggerTourStep(stepId) {
   if (outcome.selectedCommentId) {
     STATE.selectedCommentId = outcome.selectedCommentId;
   }
-  if (stepId === 'step1_dual_lexicon') {
+  if (stepId === 'outage1_boolean_regex') {
     const p = t().gov.presets.antifraud_content;
     els.govTargetSelect.value = 'place:poi_harbor_noodle';
     els.govAuthorTier.value = 'newcomer';
@@ -1126,9 +1231,21 @@ async function triggerTourStep(stepId) {
   if (outcome.metrics.fuzzResult) {
     STATE.chaos.fuzz = outcome.metrics.fuzzResult;
   }
+  if (outcome.metrics.manipulationResult) {
+    STATE.chaos.brigading = outcome.metrics.manipulationResult;
+  }
+  if (stepId === 'outage4_brigading_sort') {
+    STATE.metricsScenario = 'ces_trap';
+  }
 
   renderWalkthroughState();
-  setActiveTab(outcome.targetTab);
+  if (switchTab) {
+    setActiveTab(outcome.targetTab);
+    const panel = document.getElementById(`panel-${outcome.targetTab}`);
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    setActiveTab(outcome.targetTab);
+  }
 }
 
 function attachListeners() {
@@ -1160,6 +1277,25 @@ function attachListeners() {
     }, 1800);
   });
 
+  for (const mBtn of els.outageModeBtns) {
+    mBtn.addEventListener('click', () => {
+      STATE.outageViewMode = mBtn.dataset.mode || 'compare';
+      renderWalkthroughState();
+    });
+  }
+  els.stageBtnNaive.addEventListener('click', () => {
+    triggerTourStep(STATE.activeTourStep || 'outage1_boolean_regex', { modeOverride: 'naive' });
+  });
+  els.stageBtnFixed.addEventListener('click', () => {
+    triggerTourStep(STATE.activeTourStep || 'outage1_boolean_regex', { modeOverride: 'fixed' });
+  });
+  els.stageBtnDeepTab.addEventListener('click', () => {
+    const targetTab = STATE.tourOutcome?.targetTab || 'governance';
+    setActiveTab(targetTab);
+    const panel = document.getElementById(`panel-${targetTab}`);
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   for (const card of els.tourCards) {
     card.addEventListener('click', (e) => {
       if (e.target.closest('button')) return;
@@ -1169,11 +1305,6 @@ function attachListeners() {
   for (const btn of els.tourRunBtns) {
     btn.addEventListener('click', () => triggerTourStep(btn.dataset.step));
   }
-  els.walkthroughDismissBtn.addEventListener('click', () => {
-    STATE.activeTourStep = null;
-    STATE.tourOutcome = null;
-    renderWalkthroughState();
-  });
 
   for (const btn of els.tabs) {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
@@ -1183,10 +1314,8 @@ function attachListeners() {
     STATE.engine = await createSeededEngine();
     STATE.selectedCommentId = 'c_poi_wait_20';
     STATE.chaos.outageLog = [];
-    STATE.activeTourStep = null;
-    STATE.tourOutcome = null;
-    renderWalkthroughState();
-    await renderActiveTab();
+    STATE.outageViewMode = 'compare';
+    await triggerTourStep('outage1_boolean_regex', { modeOverride: 'compare' });
   });
 
   document.querySelectorAll('.gov-preset').forEach((btn) => {
@@ -1497,11 +1626,32 @@ async function init() {
   STATE.engine = await createSeededEngine();
   populateTargetSelect();
   applyStaticTranslations();
-  renderWalkthroughState();
   attachListeners();
 
-  const urlTab = new URL(window.location.href).searchParams.get('tab');
-  setActiveTab(urlTab || 'governance');
+  const params = new URL(window.location.href).searchParams;
+  const urlTab = params.get('tab');
+  const urlOutage = params.get('outage');
+  const tabToOutage = {
+    governance: 'outage1_boolean_regex',
+    outbox: 'outage2_ghosting_cascade',
+    chaos: 'outage3_viral_lockup',
+    metrics: 'outage4_brigading_sort',
+  };
+  const initialStep =
+    urlOutage === '1'
+      ? 'outage1_boolean_regex'
+      : urlOutage === '2'
+        ? 'outage2_ghosting_cascade'
+        : urlOutage === '3'
+          ? 'outage3_viral_lockup'
+          : urlOutage === '4'
+            ? 'outage4_brigading_sort'
+            : (tabToOutage[urlTab || 'governance'] || 'outage1_boolean_regex');
+
+  await triggerTourStep(initialStep, { modeOverride: 'compare' });
+  if (urlTab) {
+    setActiveTab(urlTab);
+  }
 }
 
 await init();

@@ -38,7 +38,7 @@ function collectKeyPaths(obj: unknown, prefix = ''): string[] {
   return paths;
 }
 
-describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () => {
+describe('Workbench Bilingual Parity (EN/ZH) & 4 Production Outages Lab', () => {
   it('resolves ?lang=zh|en query parameters cleanly', () => {
     assert.equal(resolveLocale(''), 'en');
     assert.equal(resolveLocale('?tab=outbox'), 'en');
@@ -52,8 +52,8 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     const zhPaths = collectKeyPaths(WORKBENCH_COPY.zh).sort();
     assert.deepEqual(enPaths, zhPaths);
 
-    assert.equal(WORKBENCH_COPY.en.topbar.versionBadge, 'v1.2.0');
-    assert.equal(WORKBENCH_COPY.zh.topbar.versionBadge, 'v1.2.0');
+    assert.equal(WORKBENCH_COPY.en.topbar.versionBadge, 'v1.3.0');
+    assert.equal(WORKBENCH_COPY.zh.topbar.versionBadge, 'v1.3.0');
     assert.equal(WORKBENCH_COPY.en.positioning.notLinkText, 'd1-anon-comments');
     assert.equal(WORKBENCH_COPY.zh.positioning.notLinkText, 'd1-anon-comments');
     assert.ok(WORKBENCH_COPY.en.snippet.copyBtn.length > 0);
@@ -80,29 +80,42 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     assert.notEqual(localizeBlocker('Retraction leakage > 0', 'zh'), 'Retraction leakage > 0');
   });
 
-  it('executes all 3 guided walkthrough steps deterministically with verified invariants', async () => {
-    assert.equal(WALKTHROUGH_STEPS.length, 3);
+  it('executes all 4 Production Outages deterministically with Naive Break vs Fixed Engine invariants', async () => {
+    assert.equal(WALKTHROUGH_STEPS.length, 4);
 
-    const step1 = await runWalkthroughStep('step1_dual_lexicon');
-    assert.equal(step1.outcome.targetTab, 'governance');
-    assert.equal(step1.outcome.metrics.contentLifecycle, 'public');
-    assert.equal(step1.outcome.metrics.commentLifecycle, 'author_only_shadow');
-    assert.ok(step1.outcome.headline.en.includes('public'));
-    assert.ok(step1.outcome.headline.zh.includes('author_only_shadow'));
+    const outage1 = await runWalkthroughStep('outage1_boolean_regex');
+    assert.equal(outage1.outcome.targetTab, 'governance');
+    assert.equal(outage1.outcome.metrics.contentLifecycle, 'public');
+    assert.equal(outage1.outcome.metrics.commentLifecycle, 'author_only_shadow');
+    assert.equal(outage1.outcome.metrics.genuineNegativeLifecycle, 'public');
+    assert.equal(outage1.outcome.metrics.staleCallbackBlocked, true);
+    assert.equal(outage1.outcome.naive.rows.length, 4);
+    assert.equal(outage1.outcome.fixed.rows.length, 4);
 
-    const step2 = await runWalkthroughStep('step2_retraction_cascade');
-    assert.equal(step2.outcome.targetTab, 'outbox');
-    assert.equal(step2.outcome.metrics.searchHitsForOldClaim, 0);
-    assert.equal(step2.outcome.metrics.leaksDetected, 0);
-    assert.ok((step2.outcome.metrics.staleDroppedCount ?? 0) > 0);
+    const outage2 = await runWalkthroughStep('outage2_ghosting_cascade');
+    assert.equal(outage2.outcome.targetTab, 'outbox');
+    assert.equal(outage2.outcome.metrics.naiveLeakedSurfaces, 4);
+    assert.equal(outage2.outcome.metrics.fixedLeakedSurfaces, 0);
+    assert.equal(outage2.outcome.metrics.searchHitsForOldClaim, 0);
+    assert.equal(outage2.outcome.metrics.leaksDetected, 0);
+    assert.ok((outage2.outcome.metrics.staleDroppedCount ?? 0) > 0);
 
-    const step3 = await runWalkthroughStep('step3_viral_stale_race');
-    assert.equal(step3.outcome.targetTab, 'chaos');
-    assert.equal(step3.outcome.metrics.burstResult?.totalConcurrentReads, 500);
-    assert.equal(step3.outcome.metrics.burstResult?.backendQueriesExecuted, 1);
-    assert.equal(step3.outcome.metrics.fuzzResult?.staleCallbacksRejected, 50);
-    assert.equal(step3.outcome.metrics.fuzzResult?.staleResurrections, 0);
-    assert.equal(step3.outcome.metrics.liveCallbackBlocked, true);
+    const outage3 = await runWalkthroughStep('outage3_viral_lockup');
+    assert.equal(outage3.outcome.targetTab, 'chaos');
+    assert.equal(outage3.outcome.metrics.burstResult?.totalConcurrentReads, 500);
+    assert.equal(outage3.outcome.metrics.burstResult?.backendQueriesExecuted, 1);
+    assert.equal(outage3.outcome.metrics.burstResult?.reconciliationDrift, 0);
+    assert.equal(outage3.outcome.metrics.fuzzResult?.staleCallbacksRejected, 50);
+    assert.equal(outage3.outcome.metrics.fuzzResult?.staleResurrections, 0);
+    assert.equal(outage3.outcome.metrics.liveCallbackBlocked, true);
+
+    const outage4 = await runWalkthroughStep('outage4_brigading_sort');
+    assert.equal(outage4.outcome.targetTab, 'metrics');
+    assert.equal(outage4.outcome.metrics.naiveVerifiedRank, 9);
+    assert.equal(outage4.outcome.metrics.fixedVerifiedRank, 1);
+    assert.ok((outage4.outcome.metrics.manipulationResult?.voteRingAccountsQuarantined ?? 0) >= 6);
+    assert.equal(outage4.outcome.metrics.healthyStage, 4);
+    assert.ok((outage4.outcome.metrics.gamedStage ?? 4) < 4);
   });
 
   it('exposes compiled dist/ exports and CLI bench/eval commands', async () => {
@@ -113,10 +126,11 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     const distMod = await import(pathToFileURL(distEntry).href);
     assert.equal(typeof distMod.createSeededEngine, 'function');
     assert.equal(typeof distMod.DualZoneLexiconEngine, 'function');
+    assert.equal(distMod.WALKTHROUGH_STEPS.length, 4);
 
     const cliPath = path.join(rootDir, 'bin', 'comment-101-engine.js');
     const verOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' }).trim();
-    assert.equal(verOut, '1.2.0');
+    assert.equal(verOut, '1.3.0');
 
     const evalOut = execFileSync(
       process.execPath,
@@ -127,4 +141,3 @@ describe('Workbench Bilingual Parity (EN/ZH) & 3-Step Guided Walkthrough', () =>
     assert.equal(parsedEval.recommendedLifecycle, 'author_only_shadow');
   });
 });
-

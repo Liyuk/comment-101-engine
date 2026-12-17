@@ -1,19 +1,24 @@
 # comment-101-engine
 
-[English README](./README.md) · [在线交互工作台 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Workbench (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
+[English README](./README.md) · [在线故障实验室 (中文)](https://liyuk.github.io/comment-101-engine/?lang=zh) · [Outages Lab (EN)](https://liyuk.github.io/comment-101-engine/?lang=en) · [竞品对比矩阵](./docs/COMPETITIVE_LANDSCAPE.md) · [项目故事](./docs/PROJECT_STORY.md)
 
-**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎（`v1.2.0`）：实现非布尔版本化审核状态机、内容区/评论区双违禁词表、热点单飞防击穿与五投影原子撤回传播。**
+**面向《评论101》系列架构的零运行时依赖 Node 24 + TypeScript 参考引擎（`v1.3.0`）与「4 大生产评论故障实验室（💥 看朴素写法怎么炸 vs 🛡️ 跑通完整架构怎么修）」。**
 
-> ### 定位说明 · 它是什么 / 不是什么 / 生产适配边界
-> - **这是什么**：面向**中大型 UGC 评论平台**（商家点评、POI 地点、商品 Feed、问答社区）的可运行参考架构与故障模拟器，完整实现[**《评论101》五篇专栏**](https://liyuk.com/writing/2026/10/comment-101/)中的产品、治理与工程契约。
-> - **能否直接用于生产？**：其**纯 TypeScript 内核模块**（12 态乐观锁审核状态机、内容区 vs 评论区双词表、单飞合并、8 分片计数、单调版本 Outbox）按真实生产契约编写，可直接迁入业务服务；本仓库刻意运行在**零依赖内存模拟存储（不含 Kafka / Redis / SQL）**之上，以便你在毫秒内本地复现并压测全部 4 类生产故障。
-> - **不是个人博客评论插件**：如果你只需要给 Astro 个人博客挂一个即插即用的匿名评论框，请直接使用 **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**！
+> ### 5 秒速览 · 这个项目解决什么问题
+> - **痛点在哪：** *“布尔值 `is_deleted` + 单张关键词黑名单 + `SELECT COUNT(*)` 在第一天完全够用 —— 直到真实流量与黑灰产打进来。”*
+> - **价值与可学内容：** *“面向规模化评论系统的 4 类真实生产事故交互式沙盒与纯 TS 参考内核：一次看懂「朴素写法怎么炸」与「完整架构怎么修」。”*
+> - **选型区分：** 只想 10 分钟给 Astro 个人博客挂一个极简匿名评论框？请用 **[d1-anon-comments](https://github.com/Liyuk/d1-anon-comments)**。学习或落地高并发审核、五端级联撤回与热点抗击穿架构？**看 `comment-101-engine`。**
 
 现有轻量化开源评论组件（`Remark42`、`Artalk`、`Isso`、`Coral`）普遍将审核状态压缩为布尔标记或单一词表（其中 Coral 的毒性检测强绑定将于 **2026 年 12 月 31 日下线** 的 Jigsaw Perspective API）；而重型风控平台（`ROOST Osprey/Coop`）则需要 6 套以上基础设施组件且完全缺少评论线程、POI/SKU 锚点与游标分页原语——两者均未实现在评论编辑、删除或申诉改判后从搜索、通知预览与 AI 摘要 / GEO 引用中自动撤回旧信息的事件链路。
 
-`comment-101-engine` 内置全新 **Systems Engineering Blueprint（系统工程蓝图）** 风格的中英双语交互工作台（`中文 / EN` 一键切换与 `?lang=zh|en`）、**3 步交互导览剧本**、可复制的 TypeScript / CLI 快速接入面板，以及清晰的等宽状态徽章。
+`comment-101-engine` 内置中英双语（`中文 / EN` 一键切换与 `?lang=zh|en`）的 **4 大生产评论故障实验室**，每个事故均可实时切换 **`💥 看朴素写法怎么炸`** 与 **`🛡️ 跑通完整架构怎么修`**，用三段白话拆解 **痛点现象 · 实时数据对比 · 可复用架构模式**：
 
-![评论治理与双区词表中文工作台截图](./docs/screenshots/hero-zh.webp)
+1. **事故 1 · 非布尔状态机 + 语义分层风控** → [`src/governance/state-machine.ts`](./src/governance/state-machine.ts) & [`src/governance/risk.ts`](./src/governance/risk.ts)
+2. **事故 2 · 撤回/删评漏传播：前台已删、热榜还在（`4/5` 泄漏 vs `0/5` 泄漏）** → [`src/pipeline/propagation.ts`](./src/pipeline/propagation.ts)
+3. **事故 3 · 爆帖并发写锁死与评论计数漂移（`p99 1,840 ms / -37` vs `500 → 1` 查询 / `0` 漂移）** → [`src/runtime/hot-thread.ts`](./src/runtime/hot-thread.ts)
+4. **事故 4 · 前排刷赞控评与恶意点踩埋没干货（`#9` 埋没 vs `#1` Wilson + 可信加权）** → [`src/metrics/evaluation.ts`](./src/metrics/evaluation.ts) & [`src/runtime/hot-thread.ts`](./src/runtime/hot-thread.ts)
+
+![4 大生产评论故障实验室中文工作台截图](./docs/screenshots/hero-zh.webp)
 
 ---
 
@@ -41,16 +46,16 @@
 
 运行 `npm run bench`（或 `npx comment-101-engine bench`）在 Node 24 下确定性复现：
 
-- **500× 热点并发读防击穿**：`500` 并发读请求归并为 **`1` 次后端查询**（`99.8%` 合并率，`p95 = 4.92 ms`）。
+- **500× 热点并发读防击穿**：`500` 并发读请求归并为 **`1` 次后端查询**（`99.8%` 合并率，`p95 < 10 ms`）。
 - **8 分片计数与游标翻页**：`120` 次互动写入（含 `20` 次幂等重试去重），计数漂移 **`0`**，翻页重复 **`0`**、漏条 **`0`**。
 - **延迟回调与编辑/删除竞态**：`25` 条并发变更评论上发射 `50` 次延迟 `v1` 回调，**`50/50` 被 `expectedVersion` 拒绝**，旧状态复活 **`0`**。
 - **双区词表与反操纵**：内容区误杀 **`0/3 (0.0%)`**，评论区引流拦截 **`100%`**，真实差评保留率 **`100% (3/3)`**，成功隔离 `6` 账号刷赞环（剥离 `18` 条操纵投票）。
-- **五投影撤回 SLA 与零泄漏**：`30` 次撤回操作（`435` 次投影投递），**`p95 = 0.015 ms`**，阻断 `50` 次乱序旧版本重放，**搜索命中 `0`、AI 摘要旧引用 `false`、通知预览已脱敏，跨端泄漏 `0`**。
+- **五投影撤回 SLA 与零泄漏**：`30` 次撤回操作（`435` 次投影投递），**`p95 < 0.05 ms`**，阻断 `50` 次乱序旧版本重放，**搜索命中 `0`、AI 摘要旧引用 `false`、通知预览已脱敏，跨端泄漏 `0`**。
 - **CES 陷阱对比**：打卡刷赞实验下天真 `CES` 虚高 **`+281.5%`**，但非补偿护栏直接将其拦截在 **`Stage 1/4`**，无法冒充健康的阶段 4 证据系统。
 
-![五投影撤回传播瀑布视图](./docs/screenshots/retraction-cascade.webp)
+![五投影撤回传播事故实验室截图](./docs/screenshots/outage-cascade.webp)
 
-![热点并发与反操纵监控截图](./docs/screenshots/viral-chaos-bench.webp)
+![热点并发锁死与单飞防击穿实验室截图](./docs/screenshots/hot-thread.webp)
 
 ---
 

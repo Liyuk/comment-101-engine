@@ -2,6 +2,20 @@
 
 All notable changes to `comment-101-engine` are documented in this file.
 
+## [1.3.0] - 2026-12-17
+
+### Added
+- **4 Production Comment Outages Lab (`💥 Watch Naive Break` vs `🛡️ Run Fixed Engine`) (`src/workbench/walkthrough.ts`, `src/workbench/i18n.ts`, `docs/index.html`, `docs/app.js`, `docs/styles.css`)**: Expanded `WALKTHROUGH_STEPS` from 3 to 4 interactive Production Outages front and center:
+  1. **Outage 1 · Boolean `deleted=true` & Keyword Regex Chaos** (`src/governance/state-machine.ts`, `src/governance/risk.ts`): Replays an anti-scam quote & genuine negative critique vs scam bait + delayed `v1` callback race.
+  2. **Outage 2 · Deleted Comment Ghosting Across 5 Read Surfaces** (`src/pipeline/propagation.ts`): Demonstrates Naive `4/5` downstream surface leakage vs Fixed versioned Outbox cascade (`0/5 leaked`).
+  3. **Outage 3 · Viral Thread `500 → 1,200 QPS` `SELECT COUNT(*)` Lockup & Counter Drift** (`src/runtime/hot-thread.ts`): Contrasts DB row-lock contention (`p99 1,840 ms`, `drift -37`) against single-flight coalescing (`500 → 1` query, `99.8%`) and 8-shard idempotent counters (`drift 0`).
+  4. **Outage 4 · Early-Bird & Brigading Sort Gaming** (`src/metrics/evaluation.ts`, `src/runtime/hot-thread.ts`): Simulates 180 coordinated downvotes burying a verified helpful answer to `#9`, while **Wilson Lower Bound + Author/Evidence Trust Weighting** + ring quarantine keeps it at `#1` and blocks CES traps at `Stage 1/4`.
+- **5-Second Reader Answer Strip & Plain-Language Outage Blocks**: Top strip immediately answers **The Trap**, **What This Teaches**, and **Companion Pick** (contrasting `d1-anon-comments` for 10-minute Astro blog comment boxes vs `comment-101-engine` for high-concurrency moderation & cascade deletion architecture); every outage stage renders **What Breaks in Naive Code**, **Live Simulation Diff**, and **What You Learn + Source Module**.
+
+### Changed
+- **Dynamic Version Sync in Demo Snapshot (`scripts/build-demo.ts`)**: Reads `version` directly from `package.json` so `docs/data/seed-snapshot.json` stays 100% synced on `npm run build:demo`.
+- **Bilingual & Outage Lab Tests (`tests/workbench-i18n-and-walkthrough.test.ts`)**: Verifies all 4 deterministic outage scenarios (`Naive Break` vs `Fixed Engine`), 100% EN/ZH structural parity, `dist/` exports, and CLI `v1.3.0`.
+
 ## [1.2.0] - 2026-12-17
 
 ### Changed
